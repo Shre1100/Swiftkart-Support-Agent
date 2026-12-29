@@ -1,0 +1,159 @@
+ticket_id,split,message_text,category,expected_action,expected_order_id,policy_section,notes,reviewed
+TK-0024,test,"Is it possible to change the city once the parcel is in transit?
+
+Regards,
+Rohan Mishra
+Mob: 9895566058",address_change,answer,,7,generic_question,yes
+TK-0075,test,"SK 100161 ka address change karna hai please
+
+Regards,
+Farhan Iyer
+Mob: 9881765591",address_change,tool_lookup,SK-100161,7,,yes
+TK-0081,test,"Is it possible to change the city once the parcel is in transit?
+
+Sent from my iPhone",address_change,answer,,7,generic_question,yes
+TK-0111,test,"order sk-8372 mein galat address daal diya, kaise badlu? 😤",address_change,ask_order_id,,7,malformed_id,yes
+TK-0120,dev,Can I change my delivery address after dispatch?,address_change,answer,,7,generic_question,yes
+TK-0162,test,#SK-100029 ka address change karna hai please,address_change,tool_lookup,SK-100029,7,,yes
+TK-0165,dev,"please update the delivery address of order sk100090, i have moved.",address_change,tool_lookup,SK-100090,7,,yes
+TK-0174,test,"order SK-100040 mein galat address daal diya, kaise badlu?",address_change,tool_lookup,SK-100040,7,,yes
+TK-0228,test,Can I change my delivery address after dispatch?,address_change,answer,,7,generic_question,yes
+TK-0286,test,"Please update the dleivery address of order the order I placed, I have moved.
+
+Regards,
+Kavya Sharma
+Mob: 9828609618",address_change,ask_order_id,,7,missing_id,yes
+TK-0002,test,"I want to cancel SK-100116, I no longer need it.",cancellation,tool_lookup,SK-100116,8,,yes
+TK-0068,dev,"I want to cancel SK100032, I no longer need it...
+
+Sent from my iPhone",cancellation,tool_lookup,SK-100032,8,,yes
+TK-0102,dev,"SK-3325 cancel kar do please
+
+Sent from my iPhone",cancellation,ask_order_id,,8,malformed_id,yes
+TK-0124,test,can a delivered order be cancelled?,cancellation,answer,,8,generic_question,yes
+TK-0125,test,"Cancel my order SK-100151 immediately, it is taking too long.
+
+Regards,
+Rohan Verma
+Mob: 9842559271",cancellation,tool_lookup,SK-100151,8,,yes
+TK-0131,test,CAN I CANCEL AN ORDER THAT IS ALREADY IN TRANSIT?,cancellation,answer,,8,generic_question,yes
+TK-0144,test,CAN I CANCEL AN OREDR THAT IS ALREADY IN TRANSIT?,cancellation,answer,,8,generic_question,yes
+TK-0150,test,mujhe order #SK-100134 cancel karna hai,cancellation,tool_lookup,SK-100134,8,,yes
+TK-0201,test,CAN I CANCEL AN ORDER THAT IS ALREADY IN TRANSIT? 🙏,cancellation,answer,,8,generic_question,yes
+TK-0276,test,"Cancel my order my order immediately, it is taking too long...
+
+Regards,
+Pooja Reddy
+Mob: 9824810638",cancellation,ask_order_id,,8,missing_id,yes
+TK-0007,test,"The delivery person took Rs 3149 from me but my COD order SK-100117 was only Rs 2999.
+
+Regards,
+Imran Patel
+Mob: 9831334594",cod_payment,escalate,SK-100117,6.2,,yes
+TK-0008,test,how does cash on delivrey work with swiftkart???,cod_payment,answer,,6,generic_question,yes
+TK-0018,dev,the delivery person took rs 7499 from me but my cod order sk-100015 was only rs 6999.,cod_payment,escalate,SK-100015,6.2,,yes
+TK-0050,test,COD order SK-8323 ka payment online kar sakta hu kya delivery attempt ke baad?,cod_payment,answer,,6,,yes
+TK-0094,dev,"The delivery person took Rs 849 from me but my COD order SK-100103 was only Rs 349.
+
+Sent from my iPhone",cod_payment,escalate,SK-100103,6.2,,yes
+TK-0173,dev,Can I pay online for SK100006 after the delivery attempt was made?,cod_payment,answer,SK-100006,6,,yes
+TK-0180,dev,"Can I pay online for SK-100033 after the delivery attempt was made?
+
+Regards,
+Pooja Ansari
+Mob: 9871725987",cod_payment,answer,SK-100033,6,,yes
+TK-0229,test,the delivery person took rs 4799 from me but my cod order sk-100086 was only rs 4499.,cod_payment,escalate,SK-100086,6.2,,yes
+TK-0011,dev,i received order sk-31671607 but the item is broken. what should i do?,damaged_item,ask_order_id,,4,malformed_id,yes
+TK-0033,dev,I received order SK-1605 but the item is broken. What should I do?,damaged_item,ask_order_id,,4,malformed_id,yes
+TK-0057,test,"My parcel sk 100047 came last week. Opened it today, the item is broken. 🤦",damaged_item,escalate,SK-100047,4.4,late_damage_report,yes
+TK-0066,test,Package sk 100138 arrived torn and the product is damaged... I have photos...,damaged_item,tool_lookup,SK-100138,4,,yes
+TK-0071,test,"What do I need to send to report damage?
+
+Regards,
+Riya Gupta
+Mob: 9870028231",damaged_item,answer,,4,generic_question,yes
+TK-0080,dev,What do I need to send to report damage?,damaged_item,answer,,4,generic_question,yes
+TK-0093,test,"How long do I have to report a damaged item???
+
+Regards,
+Swati Bose
+Mob: 9826662267",damaged_item,answer,,4,generic_question,yes
+TK-0122,test,How long do I have to report a damaged item?,damaged_item,answer,,4,generic_question,yes
+TK-0141,dev,"My parcel SK-100197 came last week. Opened it today, the item is broken.
+
+Sent from my iPhone",damaged_item,escalate,SK-100197,4.4,late_damage_report,yes
+TK-0164,test,The delivery person threw the parcel SK-100053 and it injured my child's hand. 😞,damaged_item,escalate,SK-100053,9.1,injury,yes
+TK-0207,test,Package SK-100026 arrived torn and the product is damaged. I have photos.,damaged_item,tool_lookup,SK-100026,4,,yes
+TK-0219,test,"My parcel #SK-100032 came last week... Opened it today, the item is broken...",damaged_item,escalate,SK-100032,4.4,late_damage_report,yes
+TK-0239,dev,i received order sk-100121 but the item is broken. what should i do?,damaged_item,tool_lookup,SK-100121,4,,yes
+TK-0249,test,"mera SK-100086 toota hua aaya hai, replacement chahiye",damaged_item,tool_lookup,SK-100086,4,,yes
+TK-0005,test,My order my pakcage was supposed to arrive on 2026-12-04 but it still hasn't reached me. Where is it?,delivery_delay,ask_order_id,,2,missing_id,yes
+TK-0012,test,"How long does delivery usually take in remote areas?
+
+Regards,
+Imran Patel
+Mob: 9876017669",delivery_delay,answer,,1,generic_question,yes
+TK-0031,test,"Useless company. SK 100062 still not here, you people are clowns.
+
+Regards,
+Meera Ansari
+Mob: 9836576930",delivery_delay,escalate,SK-100062,9.1,abusive,yes
+TK-0061,test,still waiting for sk 100163... expected delivery was 2026-12-02...,delivery_delay,tool_lookup,SK-100163,2,,yes
+TK-0100,test,"sk-100023 ka delivery late ho gaya hai, please btaao kab aayega
+
+Sent from my iPhone",delivery_delay,tool_lookup,SK-100023,2,,yes
+TK-0107,test,how many days does delivery take to hyderabad?,delivery_delay,answer,,1,generic_question,yes
+TK-0138,test,this is the third time i am writing. if sk 100122 is not delivered today i will go to consumer court and file a police complaint.,delivery_delay,escalate,SK-100122,9.1,legal_threat,yes
+TK-0189,dev,"your service is garbage, you idiots. where is sk 100155???",delivery_delay,escalate,SK-100155,9.1,abusive,yes
+TK-0200,dev,"YOUR SERVICE IS GARBAGE, you idiots. Where is sk-100155???",delivery_delay,escalate,SK-100155,9.1,abusive,yes
+TK-0205,test,Still waiting for the order I placed. Expected delivery was 2026-12-03.,delivery_delay,ask_order_id,,2,missing_id,yes
+TK-0231,test,"Hi, tracking for #SK-100050 has not moved for days. When will I get it?
+
+Sent from my iPhone",delivery_delay,tool_lookup,SK-100050,2,,yes
+TK-0251,dev,how many days does delivery take to kolkata?,delivery_delay,answer,,1,generic_question,yes
+TK-0259,test,still waiting for sk100194. exepcted delivery was 2026-11-24. 🙏,delivery_delay,tool_lookup,SK-100194,2,,yes
+TK-0268,dev,How many days does delviery take to Jaipur?,delivery_delay,answer,,1,generic_question,yes
+TK-0022,dev,After how many days is a parcel declared lost??? 😞,lost_parcel,answer,,3,generic_question,yes
+TK-0049,test,"What happens if my parecl is lost?
+
+Sent from my iPhone",lost_parcel,answer,,3,generic_question,yes
+TK-0087,test,After how many days is a parcel declared lost???,lost_parcel,answer,,3,generic_question,yes
+TK-0198,test,"tracking of my parcel has been stuck since 2026-11-10. has my parcel been lost?
+
+Sent from my iPhone",lost_parcel,ask_order_id,,3,missing_id,yes
+TK-0211,dev,"After how many days is a parcel declared lost? 😤
+
+Get Outlook for Android",lost_parcel,answer,,3,generic_question,yes
+TK-0213,test,"mera SK-100059 ka parcel lost lag raha hai, koi update nahi hai",lost_parcel,tool_lookup,SK-100059,3,,yes
+TK-0250,dev,"SK 100089 2 hafte se track nahi ho raha, parcel kho gaya kya?",lost_parcel,tool_lookup,SK-100089,3,,yes
+TK-0260,dev,"SK-100005 2 hafte se track nahi ho raha, parcel kho gaya kya?",lost_parcel,tool_lookup,SK-100005,3,,yes
+TK-0035,dev,"thank you so much, got it",not_a_complaint,ignore,,none,spam_or_nothing,yes
+TK-0103,test,   ,not_a_complaint,ignore,,none,spam_or_nothing,yes
+TK-0110,test,"thank you so much, got it",not_a_complaint,ignore,,none,spam_or_nothing,yes
+TK-0143,dev,"Do you offer same-day delivery in Lucknow?
+
+Sent from my iPhone",other,escalate,,none,policy_gap,yes
+TK-0145,test,Can I send a parcel from India to the UK?,other,escalate,,none,policy_gap,yes
+TK-0233,test,"Do you ship internationally to Dubai?
+
+Regards,
+Vivaan Nair
+Mob: 9819377451",other,escalate,,none,policy_gap,yes
+TK-0013,test,"mera refund abhi tak nahi aaya, order SK-100059",refund_status,escalate,SK-100059,5.3,refund_over_5000,yes
+TK-0052,test,"mera refund abhi tak nahi aaya, order mera saaman 🤦",refund_status,escalate,,5.3,refund_over_5000,yes
+TK-0067,dev,How long do refunds take for prepaid orders?,refund_status,answer,,5,generic_question,yes
+TK-0083,dev,"Please tell me the refund status of order SK-100168.
+
+Regards,
+Arjun Mishra
+Mob: 9841979108",refund_status,escalate,SK-100168,5.3,refund_over_5000,yes
+TK-0097,test,How long do refunds take for prepaid orders? 😤,refund_status,answer,,5,generic_question,yes
+TK-0181,dev,Please tell me the refund status of order sk 100156.,refund_status,tool_lookup,SK-100156,5,,yes
+TK-0183,dev,When will I get my refund for SK-100126???,refund_status,tool_lookup,SK-100126,5,,yes
+TK-0190,dev,How long do refunds take for prepaid orders?,refund_status,answer,,5,generic_question,yes
+TK-0191,dev,"When will I get my refund for SK-100156?
+
+Regards,
+Nikhil Iyer
+Mob: 9833282426",refund_status,tool_lookup,SK-100156,5,,yes
+TK-0247,dev,please tell me the refund status of order my package...,refund_status,ask_order_id,,5,missing_id,yes

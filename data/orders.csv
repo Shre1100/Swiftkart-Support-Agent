@@ -1,0 +1,201 @@
+order_id,customer_name,city,status,expected_date,last_scan_location,last_scan_time,amount,payment_mode
+SK-100001,Nikhil Ansari,Delhi,out_for_delivery,2026-12-02,Delhi,2026-12-01 18:00,349,prepaid
+SK-100002,Zoya Khan,Bengaluru,delivered,2026-11-26,Bengaluru,2026-11-27 16:00,6999,prepaid
+SK-100003,Tanvi Nair,Gurgaon,in_transit,2026-12-04,Lucknow Hub,2026-11-30 09:10,349,prepaid
+SK-100004,Ishaan Joshi,Patna,delivered,2026-11-23,Patna,2026-11-24 14:55,349,prepaid
+SK-100005,Aditya Patel,Patna,lost,2026-11-20,Kolkata Hub,2026-11-17 10:25,349,prepaid
+SK-100006,Farhan Mishra,Patna,in_transit,2026-12-03,Kolkata Hub,2026-12-01 11:00,6999,COD
+SK-100007,Manish Verma,Jaipur,delivered,2026-11-27,Jaipur,2026-11-26 17:25,799,COD
+SK-100008,Sneha Mehta,Jaipur,delayed,2026-11-25,Gurgaon Hub,2026-11-22 17:40,499,prepaid
+SK-100009,Ritu Chauhan,Dehradun,delivered,2026-11-16,Dehradun,2026-11-17 16:40,2999,prepaid
+SK-100010,Rohan Mishra,Kolkata,returned,2026-11-18,Jaipur Hub,2026-11-30 07:00,2999,prepaid
+SK-100011,Tanvi Reddy,Bhopal,in_transit,2026-12-01,Kolkata Hub,2026-11-29 08:55,1999,prepaid
+SK-100012,Manish Tiwari,Bhopal,in_transit,2026-12-02,Delhi Hub,2026-11-29 20:25,9999,prepaid
+SK-100013,Meera Sharma,Hyderabad,delivered,2026-11-18,Hyderabad,2026-11-17 16:25,349,COD
+SK-100014,Manish Gupta,Lucknow,placed,2026-12-05,Seller warehouse,2026-12-01 08:40,6999,COD
+SK-100015,Kavya Khan,Nagpur,delivered,2026-11-15,Nagpur,2026-11-15 15:55,6999,COD
+SK-100016,Aditya Nair,Lucknow,delayed,2026-11-21,Delhi Hub,2026-11-17 10:10,199,prepaid
+SK-100017,Amit Gupta,Noida,delivered,2026-12-01,Noida,2026-12-01 17:00,199,COD
+SK-100018,Divya Chauhan,Noida,delivered,2026-11-26,Noida,2026-11-25 15:10,9999,prepaid
+SK-100019,Riya Verma,Indore,delayed,2026-11-27,Lucknow Hub,2026-11-23 13:40,349,prepaid
+SK-100020,Neha Mehta,Chennai,delayed,2026-11-25,Gurgaon Hub,2026-11-21 13:10,799,COD
+SK-100021,Aditya Patel,Dehradun,delivered,2026-11-28,Dehradun,2026-11-29 15:00,499,prepaid
+SK-100022,Priya Kapoor,Jaipur,in_transit,2026-12-04,Mumbai Hub,2026-12-01 11:40,6999,COD
+SK-100023,Divya Nair,Pune,in_transit,2026-12-01,Kolkata Hub,2026-11-29 15:00,199,prepaid
+SK-100024,Nikhil Patel,Varanasi,in_transit,2026-12-01,Delhi Hub,2026-12-01 16:00,2999,prepaid
+SK-100025,Imran Tiwari,Noida,placed,2026-12-04,Seller warehouse,2026-12-01 13:55,1999,COD
+SK-100026,Riya Nair,Kanpur,delivered,2026-11-26,Kanpur,2026-11-26 09:25,349,prepaid
+SK-100027,Swati Das,Ranchi,out_for_delivery,2026-12-02,Ranchi,2026-11-29 11:10,349,COD
+SK-100028,Harsh Tiwari,Hyderabad,delivered,2026-11-21,Hyderabad,2026-11-22 11:55,199,COD
+SK-100029,Neha Iyer,Chennai,in_transit,2026-12-01,Kolkata Hub,2026-12-01 15:10,9999,prepaid
+SK-100030,Aditya Kapoor,Gurgaon,delivered,2026-11-18,Gurgaon,2026-11-18 21:00,1299,prepaid
+SK-100031,Sakshi Kapoor,Kolkata,delivered,2026-11-24,Kolkata,2026-11-25 14:55,6999,prepaid
+SK-100032,Rohan Kapoor,Kolkata,delivered,2026-11-14,Kolkata,2026-11-14 16:55,499,prepaid
+SK-100033,Pooja Ansari,Mumbai,delivered,2026-11-21,Mumbai,2026-11-22 10:00,2999,COD
+SK-100034,Harsh Kapoor,Noida,delayed,2026-11-22,Gurgaon Hub,2026-11-21 18:25,799,prepaid
+SK-100035,Pooja Iyer,Chennai,delayed,2026-11-21,Gurgaon Hub,2026-11-19 20:40,799,prepaid
+SK-100036,Sneha Ansari,Jaipur,out_for_delivery,2026-12-01,Jaipur,2026-11-30 12:55,1999,COD
+SK-100037,Farhan Kapoor,Gurgaon,delivered,2026-11-30,Gurgaon,2026-11-30 07:00,1999,COD
+SK-100038,Vivaan Kapoor,Varanasi,delivered,2026-12-01,Varanasi,2026-12-01 10:25,199,prepaid
+SK-100039,Divya Iyer,Pune,delayed,2026-11-27,Bengaluru Hub,2026-11-24 12:00,6999,prepaid
+SK-100040,Nikhil Mishra,Jaipur,in_transit,2026-12-02,Mumbai Hub,2026-12-01 17:40,9999,prepaid
+SK-100041,Arjun Nair,Delhi,in_transit,2026-12-02,Jaipur Hub,2026-11-30 16:55,4499,prepaid
+SK-100042,Anjali Gupta,Varanasi,out_for_delivery,2026-12-01,Varanasi,2026-11-30 15:55,799,COD
+SK-100043,Farhan Gupta,Pune,delivered,2026-11-27,Pune,2026-11-26 10:40,4499,prepaid
+SK-100044,Ritu Singh,Pune,out_for_delivery,2026-12-04,Pune,2026-12-01 09:00,2999,prepaid
+SK-100045,Nikhil Tiwari,Varanasi,delayed,2026-11-25,Mumbai Hub,2026-11-24 09:40,6999,prepaid
+SK-100046,Divya Pandey,Bhopal,returned,2026-11-18,Mumbai Hub,2026-11-26 21:10,4499,prepaid
+SK-100047,Riya Gupta,Gurgaon,delivered,2026-11-18,Gurgaon,2026-11-19 10:25,1299,prepaid
+SK-100048,Sakshi Yadav,Dehradun,delivered,2026-11-30,Dehradun,2026-11-29 10:40,799,prepaid
+SK-100049,Ritu Chauhan,Dehradun,in_transit,2026-12-01,Jaipur Hub,2026-12-01 13:40,199,COD
+SK-100050,Zoya Ansari,Jaipur,delayed,2026-11-23,Jaipur Hub,2026-11-20 13:40,9999,COD
+SK-100051,Divya Mishra,Gurgaon,in_transit,2026-12-01,Lucknow Hub,2026-11-30 17:40,4499,COD
+SK-100052,Aditya Kapoor,Dehradun,returned,2026-12-04,Bengaluru Hub,2026-11-26 17:00,499,COD
+SK-100053,Anjali Joshi,Gurgaon,delivered,2026-11-21,Gurgaon,2026-11-20 14:25,1299,COD
+SK-100054,Tanvi Verma,Gurgaon,lost,2026-11-21,Lucknow Hub,2026-11-18 10:00,199,COD
+SK-100055,Imran Khan,Delhi,delivered,2026-11-28,Delhi,2026-11-27 14:00,4499,COD
+SK-100056,Imran Joshi,Hyderabad,delayed,2026-11-24,Bengaluru Hub,2026-11-23 07:25,2999,COD
+SK-100057,Deepak Bose,Ranchi,delivered,2026-11-24,Ranchi,2026-11-25 19:25,349,COD
+SK-100058,Arjun Nair,Mumbai,in_transit,2026-12-04,Lucknow Hub,2026-11-29 08:55,199,COD
+SK-100059,Arjun Reddy,Chennai,lost,2026-11-14,Mumbai Hub,2026-11-10 09:55,9999,COD
+SK-100060,Neha Mehta,Nagpur,in_transit,2026-12-03,Jaipur Hub,2026-11-30 10:00,799,COD
+SK-100061,Pooja Reddy,Jaipur,in_transit,2026-12-04,Gurgaon Hub,2026-11-30 14:10,1999,prepaid
+SK-100062,Meera Ansari,Gurgaon,in_transit,2026-12-02,Gurgaon Hub,2026-12-01 18:40,799,COD
+SK-100063,Sakshi Patel,Nagpur,out_for_delivery,2026-12-01,Nagpur,2026-11-30 10:40,1299,COD
+SK-100064,Anjali Das,Dehradun,delivered,2026-11-17,Dehradun,2026-11-17 18:55,4499,prepaid
+SK-100065,Tanvi Mishra,Chennai,delivered,2026-11-27,Chennai,2026-11-26 18:55,799,prepaid
+SK-100066,Amit Das,Ranchi,in_transit,2026-12-03,Jaipur Hub,2026-12-01 10:25,499,prepaid
+SK-100067,Ishaan Sharma,Kolkata,delayed,2026-11-28,Kolkata Hub,2026-11-25 09:40,9999,prepaid
+SK-100068,Sneha Pandey,Kanpur,in_transit,2026-12-03,Delhi Hub,2026-11-30 20:00,349,prepaid
+SK-100069,Tanvi Kapoor,Kolkata,delayed,2026-11-24,Gurgaon Hub,2026-11-23 08:55,9999,prepaid
+SK-100070,Kavya Iyer,Varanasi,out_for_delivery,2026-12-04,Varanasi,2026-11-30 20:55,9999,prepaid
+SK-100071,Amit Mishra,Chennai,out_for_delivery,2026-12-03,Chennai,2026-11-29 08:10,6999,prepaid
+SK-100072,Sakshi Iyer,Bhopal,delivered,2026-11-18,Bhopal,2026-11-17 10:25,4499,prepaid
+SK-100073,Amit Yadav,Gurgaon,delivered,2026-11-14,Gurgaon,2026-11-14 08:55,1299,COD
+SK-100074,Swati Iyer,Hyderabad,delivered,2026-11-26,Hyderabad,2026-11-27 20:55,4499,prepaid
+SK-100075,Ritu Kapoor,Jaipur,delayed,2026-11-21,Delhi Hub,2026-11-17 16:00,1999,prepaid
+SK-100076,Imran Verma,Noida,delivered,2026-11-17,Noida,2026-11-16 19:25,499,prepaid
+SK-100077,Aditya Pandey,Gurgaon,out_for_delivery,2026-12-04,Gurgaon,2026-11-29 20:40,1999,prepaid
+SK-100078,Priya Joshi,Chennai,delivered,2026-11-28,Chennai,2026-11-28 18:40,6999,prepaid
+SK-100079,Manish Sharma,Gurgaon,delivered,2026-11-21,Gurgaon,2026-11-21 20:55,6999,prepaid
+SK-100080,Tanvi Verma,Varanasi,delivered,2026-11-24,Varanasi,2026-11-24 17:40,799,prepaid
+SK-100081,Harsh Patel,Lucknow,delivered,2026-11-20,Lucknow,2026-11-19 07:55,499,prepaid
+SK-100082,Arjun Yadav,Indore,delivered,2026-11-30,Indore,2026-11-29 14:00,4499,COD
+SK-100083,Zoya Yadav,Gurgaon,delivered,2026-11-21,Gurgaon,2026-11-21 10:40,2999,prepaid
+SK-100084,Manish Sharma,Kolkata,in_transit,2026-12-04,Jaipur Hub,2026-11-30 15:25,1299,COD
+SK-100085,Tanvi Ansari,Ranchi,lost,2026-11-14,Lucknow Hub,2026-11-08 12:55,2999,prepaid
+SK-100086,Vivaan Nair,Pune,delivered,2026-11-28,Pune,2026-11-28 10:40,4499,COD
+SK-100087,Deepak Singh,Jaipur,delayed,2026-11-28,Bengaluru Hub,2026-11-26 16:25,4499,prepaid
+SK-100088,Anjali Bose,Delhi,placed,2026-12-05,Seller warehouse,2026-12-01 14:25,2999,prepaid
+SK-100089,Arjun Iyer,Dehradun,lost,2026-11-14,Bengaluru Hub,2026-11-11 08:10,799,COD
+SK-100090,Vivaan Nair,Chennai,in_transit,2026-12-02,Lucknow Hub,2026-11-29 21:00,199,prepaid
+SK-100091,Karan Mishra,Kolkata,delivered,2026-11-28,Kolkata,2026-11-28 16:10,349,prepaid
+SK-100092,Riya Reddy,Noida,in_transit,2026-12-02,Mumbai Hub,2026-12-01 17:25,199,COD
+SK-100093,Arjun Kapoor,Lucknow,in_transit,2026-12-01,Lucknow Hub,2026-11-30 16:25,1299,prepaid
+SK-100094,Pooja Chauhan,Jaipur,delivered,2026-11-16,Jaipur,2026-11-15 13:55,1299,COD
+SK-100095,Swati Bose,Jaipur,delivered,2026-11-23,Jaipur,2026-11-24 20:00,4499,COD
+SK-100096,Arjun Singh,Noida,placed,2026-12-05,Seller warehouse,2026-11-30 17:10,199,prepaid
+SK-100097,Karan Khan,Ranchi,in_transit,2026-12-01,Lucknow Hub,2026-11-30 18:40,499,COD
+SK-100098,Harsh Iyer,Patna,placed,2026-12-06,Seller warehouse,2026-12-01 11:40,1999,COD
+SK-100099,Aarav Reddy,Bengaluru,in_transit,2026-12-04,Lucknow Hub,2026-11-29 08:40,6999,prepaid
+SK-100100,Nikhil Patel,Gurgaon,delivered,2026-11-16,Gurgaon,2026-11-17 12:00,4499,prepaid
+SK-100101,Swati Iyer,Dehradun,placed,2026-12-05,Seller warehouse,2026-12-01 17:40,2999,prepaid
+SK-100102,Ritu Ansari,Mumbai,delivered,2026-11-25,Mumbai,2026-11-24 08:10,499,prepaid
+SK-100103,Ritu Kapoor,Dehradun,delivered,2026-11-22,Dehradun,2026-11-23 18:10,349,COD
+SK-100104,Deepak Das,Gurgaon,out_for_delivery,2026-12-02,Gurgaon,2026-11-30 14:10,349,COD
+SK-100105,Deepak Mehta,Patna,delivered,2026-12-03,Patna,2026-12-01 10:00,349,COD
+SK-100106,Rahul Gupta,Delhi,out_for_delivery,2026-12-02,Delhi,2026-12-01 19:55,6999,prepaid
+SK-100107,Deepak Yadav,Noida,delivered,2026-11-22,Noida,2026-11-23 07:25,499,prepaid
+SK-100108,Imran Nair,Chennai,delayed,2026-11-28,Jaipur Hub,2026-11-25 19:10,199,prepaid
+SK-100109,Riya Das,Indore,delivered,2026-11-15,Indore,2026-11-16 08:40,6999,prepaid
+SK-100110,Meera Joshi,Noida,in_transit,2026-12-03,Kolkata Hub,2026-11-30 07:00,2999,COD
+SK-100111,Neha Bose,Bhopal,in_transit,2026-12-03,Gurgaon Hub,2026-11-29 08:10,9999,prepaid
+SK-100112,Ishaan Singh,Varanasi,delivered,2026-11-25,Varanasi,2026-11-26 16:40,6999,COD
+SK-100113,Sneha Kapoor,Bhopal,delivered,2026-11-27,Bhopal,2026-11-27 20:40,349,prepaid
+SK-100114,Aditya Gupta,Gurgaon,delivered,2026-11-21,Gurgaon,2026-11-22 21:40,349,prepaid
+SK-100115,Zoya Nair,Patna,delivered,2026-12-01,Patna,2026-11-30 16:55,349,prepaid
+SK-100116,Sana Khan,Indore,placed,2026-12-06,Seller warehouse,2026-11-30 08:55,499,COD
+SK-100117,Imran Patel,Chennai,delivered,2026-11-24,Chennai,2026-11-24 08:25,2999,COD
+SK-100118,Sakshi Iyer,Dehradun,returned,2026-12-05,Delhi Hub,2026-11-28 09:25,1999,prepaid
+SK-100119,Aditya Tiwari,Kolkata,delivered,2026-11-16,Kolkata,2026-11-15 09:00,799,prepaid
+SK-100120,Rohan Mishra,Hyderabad,in_transit,2026-12-03,Bengaluru Hub,2026-11-29 08:00,9999,prepaid
+SK-100121,Neha Khan,Bhopal,delivered,2026-11-21,Bhopal,2026-11-22 14:40,6999,prepaid
+SK-100122,Vivaan Sharma,Lucknow,in_transit,2026-12-03,Gurgaon Hub,2026-12-01 13:55,799,prepaid
+SK-100123,Meera Kapoor,Kolkata,delivered,2026-11-25,Kolkata,2026-11-25 08:00,499,prepaid
+SK-100124,Kavya Sharma,Noida,in_transit,2026-12-03,Mumbai Hub,2026-12-01 20:00,4499,COD
+SK-100125,Sneha Sharma,Ranchi,placed,2026-12-07,Seller warehouse,2026-11-30 11:00,1999,prepaid
+SK-100126,Kavya Chauhan,Bhopal,returned,2026-11-20,Jaipur Hub,2026-11-27 08:10,2999,prepaid
+SK-100127,Sana Tiwari,Lucknow,in_transit,2026-12-03,Delhi Hub,2026-12-01 15:00,799,COD
+SK-100128,Karan Bose,Kolkata,delivered,2026-11-24,Kolkata,2026-11-23 11:10,499,COD
+SK-100129,Arjun Bose,Hyderabad,out_for_delivery,2026-12-04,Hyderabad,2026-11-29 21:55,1999,COD
+SK-100130,Harsh Reddy,Kolkata,out_for_delivery,2026-12-04,Kolkata,2026-11-30 17:25,9999,prepaid
+SK-100131,Aditya Gupta,Lucknow,in_transit,2026-12-01,Lucknow Hub,2026-12-01 20:25,9999,prepaid
+SK-100132,Farhan Pandey,Ranchi,in_transit,2026-12-04,Kolkata Hub,2026-11-29 10:25,6999,prepaid
+SK-100133,Vivaan Patel,Chennai,delivered,2026-11-21,Chennai,2026-11-22 17:10,4499,COD
+SK-100134,Nikhil Bose,Hyderabad,in_transit,2026-12-03,Mumbai Hub,2026-11-30 19:25,199,COD
+SK-100135,Deepak Yadav,Bengaluru,out_for_delivery,2026-12-04,Bengaluru,2026-11-30 11:55,1999,prepaid
+SK-100136,Priya Ansari,Patna,out_for_delivery,2026-12-02,Patna,2026-11-29 18:00,2999,prepaid
+SK-100137,Sana Das,Kolkata,delivered,2026-11-15,Kolkata,2026-11-16 17:40,199,prepaid
+SK-100138,Rohan Gupta,Pune,delivered,2026-11-24,Pune,2026-11-23 10:10,1299,COD
+SK-100139,Rohan Bose,Dehradun,delivered,2026-11-15,Dehradun,2026-11-16 12:55,2999,prepaid
+SK-100140,Riya Bose,Hyderabad,delivered,2026-11-17,Hyderabad,2026-11-17 12:10,1299,COD
+SK-100141,Nikhil Chauhan,Noida,delayed,2026-11-24,Jaipur Hub,2026-11-20 10:25,4499,prepaid
+SK-100142,Harsh Bose,Jaipur,delivered,2026-11-19,Jaipur,2026-11-19 09:10,499,COD
+SK-100143,Deepak Singh,Nagpur,delivered,2026-11-24,Nagpur,2026-11-23 18:55,1299,prepaid
+SK-100144,Manish Mehta,Bhopal,delivered,2026-11-16,Bhopal,2026-11-16 08:10,1999,COD
+SK-100145,Aarav Nair,Jaipur,in_transit,2026-12-02,Delhi Hub,2026-11-30 12:10,349,COD
+SK-100146,Tanvi Pandey,Kolkata,out_for_delivery,2026-12-03,Kolkata,2026-11-30 18:10,4499,prepaid
+SK-100147,Amit Iyer,Delhi,placed,2026-12-05,Seller warehouse,2026-11-30 08:25,349,prepaid
+SK-100148,Imran Patel,Bhopal,in_transit,2026-12-04,Bengaluru Hub,2026-11-29 07:55,499,prepaid
+SK-100149,Sana Das,Patna,delivered,2026-11-28,Patna,2026-11-28 09:00,349,COD
+SK-100150,Pooja Reddy,Varanasi,in_transit,2026-12-04,Delhi Hub,2026-11-30 17:40,199,prepaid
+SK-100151,Rohan Verma,Noida,delivered,2026-12-02,Noida,2026-12-01 19:25,1999,prepaid
+SK-100152,Vivaan Iyer,Hyderabad,delayed,2026-11-26,Delhi Hub,2026-11-24 18:40,799,prepaid
+SK-100153,Meera Reddy,Mumbai,delivered,2026-11-23,Mumbai,2026-11-24 13:55,199,COD
+SK-100154,Kavya Joshi,Patna,delivered,2026-12-02,Patna,2026-12-01 08:25,4499,COD
+SK-100155,Divya Kapoor,Hyderabad,in_transit,2026-12-03,Lucknow Hub,2026-11-29 19:00,349,prepaid
+SK-100156,Nikhil Iyer,Hyderabad,returned,2026-11-16,Delhi Hub,2026-11-28 08:25,1299,prepaid
+SK-100157,Farhan Kapoor,Hyderabad,delayed,2026-11-21,Kolkata Hub,2026-11-20 20:25,1299,prepaid
+SK-100158,Nikhil Mehta,Mumbai,delayed,2026-11-23,Delhi Hub,2026-11-21 09:55,199,prepaid
+SK-100159,Rohan Mehta,Patna,delivered,2026-11-23,Patna,2026-11-24 07:55,1999,prepaid
+SK-100160,Amit Singh,Ranchi,delayed,2026-11-23,Lucknow Hub,2026-11-19 17:25,199,COD
+SK-100161,Farhan Iyer,Jaipur,in_transit,2026-12-03,Kolkata Hub,2026-11-30 14:10,4499,prepaid
+SK-100162,Harsh Nair,Bengaluru,delivered,2026-11-18,Bengaluru,2026-11-19 14:00,1999,COD
+SK-100163,Rahul Yadav,Lucknow,in_transit,2026-12-02,Bengaluru Hub,2026-11-30 10:00,799,COD
+SK-100164,Rohan Bose,Dehradun,delivered,2026-11-15,Dehradun,2026-11-15 19:55,349,prepaid
+SK-100165,Arjun Gupta,Nagpur,in_transit,2026-12-04,Delhi Hub,2026-11-29 09:25,4499,prepaid
+SK-100166,Manish Singh,Kolkata,in_transit,2026-12-02,Mumbai Hub,2026-12-01 15:00,6999,prepaid
+SK-100167,Deepak Gupta,Kanpur,delivered,2026-11-26,Kanpur,2026-11-27 21:25,1299,prepaid
+SK-100168,Arjun Mishra,Gurgaon,returned,2026-11-29,Bengaluru Hub,2026-11-26 08:55,9999,COD
+SK-100169,Arjun Chauhan,Kanpur,delivered,2026-11-13,Kanpur,2026-11-12 08:00,1299,COD
+SK-100170,Priya Mehta,Indore,delayed,2026-11-24,Mumbai Hub,2026-11-21 10:40,349,COD
+SK-100171,Rohan Nair,Indore,delivered,2026-11-19,Indore,2026-11-18 12:55,1999,COD
+SK-100172,Ishaan Reddy,Jaipur,placed,2026-12-04,Seller warehouse,2026-11-30 10:40,4499,prepaid
+SK-100173,Manish Nair,Lucknow,delivered,2026-11-23,Lucknow,2026-11-23 10:10,9999,COD
+SK-100174,Meera Sharma,Hyderabad,delivered,2026-11-20,Hyderabad,2026-11-20 14:25,349,COD
+SK-100175,Farhan Pandey,Noida,in_transit,2026-12-03,Delhi Hub,2026-12-01 11:40,1299,prepaid
+SK-100176,Vivaan Chauhan,Indore,lost,2026-11-16,Lucknow Hub,2026-11-10 07:40,6999,prepaid
+SK-100177,Nikhil Bose,Bengaluru,in_transit,2026-12-04,Lucknow Hub,2026-11-29 20:55,349,prepaid
+SK-100178,Rahul Bose,Patna,delivered,2026-11-25,Patna,2026-11-25 19:10,6999,prepaid
+SK-100179,Rohan Bose,Mumbai,delivered,2026-11-29,Mumbai,2026-11-29 15:40,6999,prepaid
+SK-100180,Zoya Pandey,Kanpur,placed,2026-12-06,Seller warehouse,2026-11-30 15:55,9999,prepaid
+SK-100181,Farhan Pandey,Patna,delayed,2026-11-22,Jaipur Hub,2026-11-19 21:00,1299,COD
+SK-100182,Tanvi Joshi,Ranchi,delayed,2026-11-28,Gurgaon Hub,2026-11-24 15:55,499,COD
+SK-100183,Kavya Yadav,Ranchi,delivered,2026-11-29,Ranchi,2026-11-28 14:25,2999,COD
+SK-100184,Sana Joshi,Nagpur,in_transit,2026-12-02,Lucknow Hub,2026-11-29 17:40,1999,COD
+SK-100185,Farhan Pandey,Dehradun,in_transit,2026-12-03,Jaipur Hub,2026-11-29 20:25,799,COD
+SK-100186,Sakshi Pandey,Lucknow,delivered,2026-11-26,Lucknow,2026-11-26 18:10,1999,prepaid
+SK-100187,Priya Verma,Gurgaon,in_transit,2026-12-04,Jaipur Hub,2026-11-30 12:10,1299,COD
+SK-100188,Neha Ansari,Bhopal,delivered,2026-11-26,Bhopal,2026-11-25 10:55,1299,prepaid
+SK-100189,Amit Patel,Ranchi,out_for_delivery,2026-12-01,Ranchi,2026-11-29 21:55,199,prepaid
+SK-100190,Kavya Pandey,Nagpur,delivered,2026-11-29,Nagpur,2026-11-28 15:10,4499,COD
+SK-100191,Zoya Verma,Lucknow,delayed,2026-11-28,Kolkata Hub,2026-11-27 16:10,499,prepaid
+SK-100192,Imran Bose,Mumbai,lost,2026-11-19,Delhi Hub,2026-11-14 07:25,349,COD
+SK-100193,Deepak Tiwari,Bhopal,delivered,2026-11-18,Bhopal,2026-11-18 21:10,4499,prepaid
+SK-100194,Harsh Iyer,Kanpur,delayed,2026-11-24,Delhi Hub,2026-11-22 18:25,9999,COD
+SK-100195,Nikhil Singh,Jaipur,delivered,2026-11-22,Jaipur,2026-11-22 08:40,499,COD
+SK-100196,Anjali Iyer,Noida,in_transit,2026-12-04,Mumbai Hub,2026-12-01 19:25,9999,COD
+SK-100197,Priya Mishra,Patna,delivered,2026-11-24,Patna,2026-11-25 08:40,2999,COD
+SK-100198,Meera Yadav,Lucknow,placed,2026-12-06,Seller warehouse,2026-12-01 10:10,4499,COD
+SK-100199,Deepak Gupta,Indore,out_for_delivery,2026-12-02,Indore,2026-12-01 17:55,6999,prepaid
+SK-100200,Karan Nair,Bengaluru,delayed,2026-11-28,Bengaluru Hub,2026-11-26 15:10,6999,prepaid
