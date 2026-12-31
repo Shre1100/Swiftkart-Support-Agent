@@ -76,6 +76,8 @@ def run(split: str, llm, workers: int = 2, run_name: str = "run", model: str = "
                                                       [r["needs_human"] for r in rows]),
         "errors": [{k: r[k] for k in ("ticket_id", "text", "expected", "predicted", "confidence", "reason")}
                    for r in rows if r["expected"] != r["predicted"]],
+        "rows": [{k: r[k] for k in ("ticket_id", "text", "expected", "predicted", "expected_escalate",
+                                    "needs_human", "confidence", "reason")} for r in rows],
     }
     return result
 
@@ -96,6 +98,10 @@ def print_summary(res: dict) -> None:
     fmt = lambda v: "-" if v is None else f"{v:.2f}"  # noqa: E731
     print(f"\nneeds_human vs expected escalation: precision {fmt(nh['precision'])}, recall {fmt(nh['recall'])} "
           f"(tp={nh['tp']} fp={nh['fp']} fn={nh['fn']})")
+    missed = [r for r in res["rows"] if r["expected_escalate"] and not r["needs_human"]]
+    print(f"\nescalations the model did not flag ({len(missed)}):")
+    for r in missed:
+        print(f"  {r['ticket_id']} ({r['expected']}): {r['text'][:110]}")
     print(f"\nmisclassified ({len(res['errors'])}):")
     for e in res["errors"]:
         print(f"  {e['ticket_id']}: expected {e['expected']}, got {e['predicted']} (conf {e['confidence']:.2f})")
