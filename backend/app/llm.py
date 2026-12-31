@@ -64,8 +64,10 @@ class GroqLLM:
         self.min_interval, self.json_mode, self.max_wait = min_interval, json_mode, max_wait
         self._rate_lock, self._last_call = threading.Lock(), float("-inf")
 
-    def _key(self, messages: list[dict]) -> str:
-        blob = json.dumps({"model": self.model, "messages": messages}, sort_keys=True)
+    def _key(self, payload) -> str:
+        if isinstance(payload, list):              # plain message list (complete())
+            payload = {"messages": payload}
+        blob = json.dumps({"model": self.model, **payload}, sort_keys=True)
         return hashlib.sha256(blob.encode()).hexdigest()
 
     def _throttle(self) -> None:
@@ -86,18 +88,12 @@ class GroqLLM:
             params["reasoning_effort"] = self.reasoning_effort
         return params
 
-    def complete(self, messages: list[dict]) -> str:
-        key = self._key(messages)
-        if self.cache and (hit := self.cache.get(key)) is not None:
-            return hit
+    def _request(self, params: dict):
+        """One API call with pacing, retries and backoff."""
         for attempt in range(self.max_retries + 1):
             self._throttle()
             try:
-                resp = self.client.chat.completions.create(**self._params(messages))
-                reply = resp.choices[0].message.content or ""
-                if self.cache:
-                    self.cache.set(key, reply)
-                return reply
+                return self.client.chat.completions.create(**params)
             except Exception as exc:  # noqa: BLE001
                 if not _is_retryable(exc) or attempt == self.max_retries:
                     raise
@@ -106,6 +102,33 @@ class GroqLLM:
                     raise
                 self._sleep(delay)
         raise RuntimeError("unreachable")
+
+    def complete(self, messages: list[dict]) -> str:
+        key = self._key(messages)
+        if self.cache and (hit := self.cache.get(key)) is not None:
+            return hit
+        resp = self._request(self._params(messages))
+        reply = resp.choices[0].message.content or ""
+        if self.cache:
+            self.cache.set(key, reply)
+        return reply
+
+    def chat(self, messages: list[dict], tools: list[dict]) -> dict:
+        """Tool calling. Returns {'content': str, 'tool_calls': [{'id', 'name', 'arguments': '<json str>'}]}."""
+        key = self._key({"messages": messages, "tools": tools})
+        if self.cache and (hit := self.cache.get(key)) is not None:
+            return json.loads(hit)
+        params = dict(model=self.model, messages=messages, tools=tools, tool_choice="auto",
+                      temperature=0, max_tokens=self.max_tokens)      # JSON mode cannot be combined with tools
+        if self.reasoning_effort:
+            params["reasoning_effort"] = self.reasoning_effort
+        msg = self._request(params).choices[0].message
+        calls = [{"id": tc.id, "name": tc.function.name, "arguments": tc.function.arguments or "{}"}
+                 for tc in (getattr(msg, "tool_calls", None) or [])]
+        out = {"content": msg.content or "", "tool_calls": calls}
+        if self.cache:
+            self.cache.set(key, json.dumps(out))
+        return out
 
 
 def default_llm() -> GroqLLM:

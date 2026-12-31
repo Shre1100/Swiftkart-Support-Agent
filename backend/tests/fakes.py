@@ -58,3 +58,51 @@ class HashingEmbedder:
 
     def embed_queries(self, texts):
         return [self._vec(t) for t in texts]
+
+
+# ---------- Phase 5 helpers ----------
+import json as _json  # noqa: E402
+
+
+def tc(name, call_id="c1", **args):
+    """One tool call, in the shape GroqLLM.chat() returns."""
+    return {"id": call_id, "name": name, "arguments": _json.dumps(args)}
+
+
+def turn(*calls, content=""):
+    return {"content": content, "tool_calls": list(calls)}
+
+
+class ScriptedChat:
+    """Fake chat model: returns the queued turns in order. Records every call."""
+
+    def __init__(self, turns):
+        self.turns, self.calls = list(turns), []
+
+    def chat(self, messages, tools):
+        self.calls.append(list(messages))      # a copy: the loop keeps appending to the real list
+        if not self.turns:
+            raise AssertionError("model was called more times than the test scripted")
+        return self.turns.pop(0)
+
+
+class DictOrders:
+    """Fake order system. Raises OrderSystemError for ids listed in `down`."""
+
+    def __init__(self, orders=None, down=()):
+        self.orders, self.down, self.calls = orders or {}, set(down), []
+
+    def get(self, order_id):
+        from app.agent.order_client import OrderSystemError
+        self.calls.append(order_id)
+        if order_id in self.down:
+            raise OrderSystemError("HTTP 500")
+        return self.orders.get(order_id)
+
+
+def order(order_id="SK-100001", status="delayed", amount=1299, **over):
+    d = dict(order_id=order_id, city="Lucknow", status=status, expected_date="2026-11-25",
+             last_scan_location="Delhi Hub", last_scan_time="2026-11-22 10:00", payment_mode="prepaid",
+             amount=amount)
+    d.update(over)
+    return d

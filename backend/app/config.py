@@ -22,6 +22,10 @@ class Settings:
         "DATABASE_URL", "postgresql://swiftkart:change_me@localhost:5432/swiftkart"
     )
     data_dir: Path = ROOT / "data"
+    # Where the agent finds the (mock) order system. Run uvicorn on another port? Change this in .env.
+    order_api_url: str = os.getenv("ORDER_API_URL", "http://127.0.0.1:8000/mock/orders")
+    mock_latency_max: float = float(os.getenv("MOCK_LATENCY_MAX", "1.5"))     # seconds
+    mock_failure_rate: float = float(os.getenv("MOCK_FAILURE_RATE", "0.07"))  # share of calls that fail
     policy_path: Path = ROOT / "data" / "policy.md"
     chroma_dir: Path = ROOT / "chroma_db"
     # Small, fast, English-first embedding model that runs on CPU through ONNX (no PyTorch needed).
