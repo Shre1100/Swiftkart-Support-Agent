@@ -22,6 +22,10 @@ class Settings:
         "DATABASE_URL", "postgresql://swiftkart:change_me@localhost:5432/swiftkart"
     )
     data_dir: Path = ROOT / "data"
+    policy_path: Path = ROOT / "data" / "policy.md"
+    chroma_dir: Path = ROOT / "chroma_db"
+    # Small, fast, English-first embedding model that runs on CPU through ONNX (no PyTorch needed).
+    embedding_model: str = os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
     cache_dir: Path = ROOT / ".llm_cache"
 
 

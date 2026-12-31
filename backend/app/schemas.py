@@ -17,3 +17,10 @@ class Classification(BaseModel):
     needs_human: bool
     confidence: float = Field(ge=0, le=1)
     reason: str
+
+
+class PolicyAnswer(BaseModel):
+    """What the LLM must return when answering from the policy."""
+    answer: str
+    covered: bool                 # false = the policy excerpts do not answer the question
+    citations: list[str] = []     # labels of the excerpts used, e.g. ["5.3", "5.4"]

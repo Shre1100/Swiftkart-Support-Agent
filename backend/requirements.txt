@@ -10,3 +10,5 @@ pytest
 rapidfuzz
 python-multipart
 groq
+chromadb
+fastembed

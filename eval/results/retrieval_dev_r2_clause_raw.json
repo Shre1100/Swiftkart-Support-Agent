@@ -1,0 +1,200 @@
+{
+  "run_name": "r2_clause_raw",
+  "split": "dev",
+  "chunking": "clause",
+  "query_mode": "raw",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "timestamp": "2026-12-31T12:32:04",
+  "n_covered": 26,
+  "n_gap": 1,
+  "n_skipped_escalation_rules": 2,
+  "hit@1": 0.6923076923076923,
+  "hit@3": 0.8076923076923077,
+  "hit@5": 0.9230769230769231,
+  "mrr": 0.7685897435897436,
+  "clause_hit@k": 0.0,
+  "covered_top_scores": [
+    0.5685,
+    0.607,
+    0.6177,
+    0.6208,
+    0.6266,
+    0.6324,
+    0.6471,
+    0.6547,
+    0.6889,
+    0.6941,
+    0.6944,
+    0.6992,
+    0.6998,
+    0.7039,
+    0.7159,
+    0.7358,
+    0.7383,
+    0.7414,
+    0.747,
+    0.7543,
+    0.8166,
+    0.8205,
+    0.8651,
+    0.8651,
+    0.9345,
+    0.9345
+  ],
+  "gap_top_scores": [
+    0.7239
+  ],
+  "failures": [
+    {
+      "ticket_id": "TK-0011",
+      "text": "i received order sk-31671607 but the item is broken. what should i do?",
+      "expected": "4",
+      "retrieved": [
+        [
+          "6.3",
+          0.6324
+        ],
+        [
+          "1.4",
+          0.6197
+        ],
+        [
+          "3.3",
+          0.6132
+        ],
+        [
+          "2.3",
+          0.6016
+        ],
+        [
+          "6.2",
+          0.6007
+        ]
+      ],
+      "top_score": 0.6324,
+      "first_correct_rank": null,
+      "clause_hit": false
+    },
+    {
+      "ticket_id": "TK-0033",
+      "text": "I received order SK-1605 but the item is broken. What should I do?",
+      "expected": "4",
+      "retrieved": [
+        [
+          "3.3",
+          0.6266
+        ],
+        [
+          "6.3",
+          0.625
+        ],
+        [
+          "8.3",
+          0.6229
+        ],
+        [
+          "1.4",
+          0.6176
+        ],
+        [
+          "3.4",
+          0.6088
+        ]
+      ],
+      "top_score": 0.6266,
+      "first_correct_rank": null,
+      "clause_hit": false
+    },
+    {
+      "ticket_id": "TK-0141",
+      "text": "My parcel SK-100197 came last week. Opened it today, the item is broken.",
+      "expected": "4.4",
+      "retrieved": [
+        [
+          "3.3",
+          0.6889
+        ],
+        [
+          "3.2",
+          0.669
+        ],
+        [
+          "2.3",
+          0.6392
+        ],
+        [
+          "3.1",
+          0.6385
+        ],
+        [
+          "4.1",
+          0.6343
+        ]
+      ],
+      "top_score": 0.6889,
+      "first_correct_rank": 5,
+      "clause_hit": false
+    },
+    {
+      "ticket_id": "TK-0250",
+      "text": "SK-100089 2 hafte se track nahi ho raha, parcel kho gaya kya?",
+      "expected": "3",
+      "retrieved": [
+        [
+          "1.4",
+          0.6208
+        ],
+        [
+          "1.1",
+          0.6043
+        ],
+        [
+          "9.1",
+          0.5758
+        ],
+        [
+          "2.2",
+          0.5717
+        ],
+        [
+          "3.1",
+          0.5695
+        ]
+      ],
+      "top_score": 0.6208,
+      "first_correct_rank": 5,
+      "clause_hit": false
+    },
+    {
+      "ticket_id": "TK-0260",
+      "text": "SK-100005 2 hafte se track nahi ho raha, parcel kho gaya kya?",
+      "expected": "3",
+      "retrieved": [
+        [
+          "1.4",
+          0.6177
+        ],
+        [
+          "1.1",
+          0.5973
+        ],
+        [
+          "2.2",
+          0.5695
+        ],
+        [
+          "3.1",
+          0.5695
+        ],
+        [
+          "9.1",
+          0.5678
+        ]
+      ],
+      "top_score": 0.6177,
+      "first_correct_rank": 4,
+      "clause_hit": false
+    }
+  ],
+  "k": 3
+}

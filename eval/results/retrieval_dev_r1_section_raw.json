@@ -1,0 +1,80 @@
+{
+  "run_name": "r1_section_raw",
+  "split": "dev",
+  "chunking": "section",
+  "query_mode": "raw",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "timestamp": "2026-12-31T12:31:59",
+  "n_covered": 26,
+  "n_gap": 1,
+  "n_skipped_escalation_rules": 2,
+  "hit@1": 0.7692307692307693,
+  "hit@3": 0.9615384615384616,
+  "hit@5": 0.9615384615384616,
+  "mrr": 0.858974358974359,
+  "clause_hit@k": null,
+  "covered_top_scores": [
+    0.5599,
+    0.5819,
+    0.5867,
+    0.5954,
+    0.5997,
+    0.6045,
+    0.6069,
+    0.6161,
+    0.6745,
+    0.6764,
+    0.6823,
+    0.686,
+    0.694,
+    0.7003,
+    0.714,
+    0.719,
+    0.7209,
+    0.7218,
+    0.7248,
+    0.7306,
+    0.7935,
+    0.8467,
+    0.8482,
+    0.8482,
+    0.8667,
+    0.8667
+  ],
+  "gap_top_scores": [
+    0.6759
+  ],
+  "failures": [
+    {
+      "ticket_id": "TK-0033",
+      "text": "I received order SK-1605 but the item is broken. What should I do?",
+      "expected": "4",
+      "retrieved": [
+        [
+          "5",
+          0.5997
+        ],
+        [
+          "3",
+          0.5976
+        ],
+        [
+          "8",
+          0.5908
+        ],
+        [
+          "2",
+          0.5888
+        ],
+        [
+          "9",
+          0.5819
+        ]
+      ],
+      "top_score": 0.5997,
+      "first_correct_rank": null,
+      "clause_hit": false
+    }
+  ],
+  "k": 3
+}

@@ -32,3 +32,29 @@ class KeywordLLM:
             if kw in text:
                 return good(cat)
         return good("other", needs_human=True)
+
+
+class HashingEmbedder:
+    """Deterministic bag-of-words embedder for tests. Not smart, but similar words -> similar vectors."""
+
+    DIM = 512
+
+    @staticmethod
+    def _tokens(text):
+        import re
+        return [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in re.findall(r"[a-z0-9]+", text.lower())]
+
+    def _vec(self, text):
+        import hashlib
+        import math
+        v = [0.0] * self.DIM
+        for tok in self._tokens(text):
+            v[int(hashlib.md5(tok.encode()).hexdigest(), 16) % self.DIM] += 1.0
+        norm = math.sqrt(sum(x * x for x in v)) or 1.0
+        return [x / norm for x in v]
+
+    def embed_passages(self, texts):
+        return [self._vec(t) for t in texts]
+
+    def embed_queries(self, texts):
+        return [self._vec(t) for t in texts]
