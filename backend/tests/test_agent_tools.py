@@ -75,22 +75,18 @@ def test_escalation_is_saved_with_what_the_agent_did(box):
         assert "get_order_status(SK-100001)" in e.summary        # hand-over includes what was tried
 
 
-def test_final_answer_rejects_made_up_citations(box):
-    r = run(box, "final_answer", answer="Refunds take 5 days.", citations=["99"])
-    assert not r.ok and "never returned" in r.data["error"]
-
-
-def test_final_answer_must_be_grounded(box):
-    assert not run(box, "final_answer", answer="Trust me, it is fine.").ok
-    assert run(box, "final_answer", answer="What is your order ID?", needs_customer_input=True).terminal == "final"
-
-
-def test_final_answer_with_real_citation(box):
-    labels = [x["label"] for x in run(box, "search_policy", query="refund prepaid").data["results"]]
-    r = run(box, "final_answer", answer="Refunds take 5-7 days.", citations=[f"Section {labels[0]}"])
-    assert r.terminal == "final" and r.payload["citations"] == [labels[0]]
-
-
-def test_final_answer_grounded_by_order_lookup_alone(box):
+def test_evidence_is_kept_for_the_answer_step(box):
+    run(box, "search_policy", query="refund prepaid orders")
     run(box, "get_order_status", order_id="SK-100001")
-    assert run(box, "final_answer", answer="Your order is delayed.").terminal == "final"
+    assert box.ctx.policy_texts and all(isinstance(v, str) for v in box.ctx.policy_texts.values())
+    assert box.ctx.orders["SK-100001"]["status"] == "delayed"
+
+
+def test_order_not_found_is_kept_as_evidence(box):
+    box.ctx.known_order_ids.add("SK-100002")
+    run(box, "get_order_status", order_id="SK-100002")
+    assert box.ctx.orders == {"SK-100002": None}
+
+
+def test_final_answer_is_no_longer_a_tool(box):
+    assert not box.execute("final_answer", '{"answer": "x"}').ok

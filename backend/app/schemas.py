@@ -24,3 +24,11 @@ class PolicyAnswer(BaseModel):
     answer: str
     covered: bool                 # false = the policy excerpts do not answer the question
     citations: list[str] = []     # labels of the excerpts used, e.g. ["5.3", "5.4"]
+
+
+class AgentAnswer(BaseModel):
+    """The customer reply written by the answer step (JSON mode)."""
+    answer: str
+    covered: bool                       # false: the evidence does not answer it, so a human must
+    needs_customer_input: bool = False  # true: the reply asks the customer for something
+    citations: list[str] = []

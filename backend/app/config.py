@@ -17,6 +17,8 @@ class Settings:
     groq_reasoning_effort: str = os.getenv("GROQ_REASONING_EFFORT", "")
     groq_max_tokens: int = int(os.getenv("GROQ_MAX_TOKENS", "800"))     # reasoning tokens count too
     groq_min_interval: float = float(os.getenv("GROQ_MIN_INTERVAL", "0"))  # seconds between API calls
+    # "auto": the model may answer in plain text. "required": it must always call a tool (fewer wasted calls).
+    groq_tool_choice: str = os.getenv("GROQ_TOOL_CHOICE", "auto")
     groq_json_mode: bool = os.getenv("GROQ_JSON_MODE", "1") == "1"        # set 0 if the model rejects it
     database_url: str = os.getenv(
         "DATABASE_URL", "postgresql://swiftkart:change_me@localhost:5432/swiftkart"
@@ -26,6 +28,8 @@ class Settings:
     order_api_url: str = os.getenv("ORDER_API_URL", "http://127.0.0.1:8000/mock/orders")
     mock_latency_max: float = float(os.getenv("MOCK_LATENCY_MAX", "1.5"))     # seconds
     mock_failure_rate: float = float(os.getenv("MOCK_FAILURE_RATE", "0.07"))  # share of calls that fail
+    # The pretend company's "today". Must match TODAY in data/generate/make_orders.py (2026-12-01).
+    simulated_today: str = os.getenv("SIMULATED_TODAY", "2026-12-01")
     policy_path: Path = ROOT / "data" / "policy.md"
     chroma_dir: Path = ROOT / "chroma_db"
     # Small, fast, English-first embedding model that runs on CPU through ONNX (no PyTorch needed).

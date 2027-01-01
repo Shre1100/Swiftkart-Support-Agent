@@ -106,3 +106,34 @@ def order(order_id="SK-100001", status="delayed", amount=1299, **over):
              amount=amount)
     d.update(over)
     return d
+
+
+class ScriptedAgentLLM:
+    """Fake model for the two-step agent. `turns` feed chat() (gather step), `answers` feed complete()
+    (answer step). An Exception in either queue is raised instead of returned."""
+
+    def __init__(self, turns=(), answers=()):
+        self.turns, self.answers = list(turns), list(answers)
+        self.calls, self.answer_calls = [], []
+
+    def chat(self, messages, tools):
+        self.calls.append(list(messages))
+        item = self.turns.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    def complete(self, messages):
+        self.answer_calls.append(list(messages))
+        item = self.answers.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+def answer_json(answer="OK.", covered=True, needs_input=False, citations=()):
+    return _json.dumps({"answer": answer, "covered": covered, "needs_customer_input": needs_input,
+                        "citations": list(citations)})
+
+
+DONE = {"content": "", "tool_calls": []}          # the model stops calling tools (an empty reply)

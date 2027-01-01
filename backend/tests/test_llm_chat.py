@@ -34,3 +34,13 @@ def test_chat_replies_are_cached(tmp_path):
     assert llm.chat(MSG, TOOLS) == llm.chat(MSG, TOOLS)
     assert c.calls == 1
     assert make(ToolClient(), LLMCache(tmp_path)).chat(MSG, TOOLS)["tool_calls"][0]["name"] == "search_policy"
+
+
+def test_tool_choice_is_sent_and_part_of_the_cache_key(tmp_path):
+    c = ToolClient()
+    cache = LLMCache(tmp_path)
+    GroqLLM("k", "m", cache=cache, client=c, sleep=lambda s: None, tool_choice="required").chat(MSG, TOOLS)
+    assert c.last_kwargs["tool_choice"] == "required"
+    c2 = ToolClient()
+    GroqLLM("k", "m", cache=cache, client=c2, sleep=lambda s: None, tool_choice="auto").chat(MSG, TOOLS)
+    assert c2.calls == 1                                                  # different setting: not a cache hit

@@ -54,7 +54,8 @@ class GroqLLM:
     def __init__(self, api_key: str, model: str, cache: LLMCache | None = None, client=None,
                  max_retries: int = 5, sleep=time.sleep, clock=time.monotonic,
                  reasoning_effort: str | None = None, max_tokens: int = 800,
-                 min_interval: float = 0.0, json_mode: bool = True, max_wait: float = 90.0):
+                 min_interval: float = 0.0, json_mode: bool = True, max_wait: float = 90.0,
+                 tool_choice: str = "auto"):
         if client is None:
             from groq import Groq  # imported here so tests do not need the package
             client = Groq(api_key=api_key)
@@ -62,6 +63,7 @@ class GroqLLM:
         self.max_retries, self._sleep, self._clock = max_retries, sleep, clock
         self.reasoning_effort, self.max_tokens = reasoning_effort or None, max_tokens
         self.min_interval, self.json_mode, self.max_wait = min_interval, json_mode, max_wait
+        self.tool_choice = tool_choice or "auto"
         self._rate_lock, self._last_call = threading.Lock(), float("-inf")
 
     def _key(self, payload) -> str:
@@ -115,10 +117,10 @@ class GroqLLM:
 
     def chat(self, messages: list[dict], tools: list[dict]) -> dict:
         """Tool calling. Returns {'content': str, 'tool_calls': [{'id', 'name', 'arguments': '<json str>'}]}."""
-        key = self._key({"messages": messages, "tools": tools})
+        key = self._key({"messages": messages, "tools": tools, "tool_choice": self.tool_choice})
         if self.cache and (hit := self.cache.get(key)) is not None:
             return json.loads(hit)
-        params = dict(model=self.model, messages=messages, tools=tools, tool_choice="auto",
+        params = dict(model=self.model, messages=messages, tools=tools, tool_choice=self.tool_choice,
                       temperature=0, max_tokens=self.max_tokens)      # JSON mode cannot be combined with tools
         if self.reasoning_effort:
             params["reasoning_effort"] = self.reasoning_effort
@@ -136,4 +138,5 @@ def default_llm() -> GroqLLM:
     from app.config import settings
     return GroqLLM(settings.groq_api_key, settings.groq_model, LLMCache(settings.cache_dir),
                    reasoning_effort=settings.groq_reasoning_effort, max_tokens=settings.groq_max_tokens,
-                   min_interval=settings.groq_min_interval, json_mode=settings.groq_json_mode)
+                   min_interval=settings.groq_min_interval, json_mode=settings.groq_json_mode,
+                   tool_choice=settings.groq_tool_choice)

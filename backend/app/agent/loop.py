@@ -1,9 +1,12 @@
-"""The agent loop: ask the model, run the tools it asks for, repeat (at most max_iters times)."""
+"""The agent: a GATHER step (the model calls tools) and an ANSWER step (JSON reply, checked by code)."""
 import json
+import re
 from dataclasses import dataclass, field
 
-from app.agent.agent_prompt import AGENT_SYSTEM, NUDGE
+from app.agent.agent_prompt import AGENT_SYSTEM, ANSWER_SYSTEM, MALFORMED
 from app.agent.tools import ToolBox, to_json
+from app.config import settings
+from app.schemas import AgentAnswer
 
 HANDOFF = ("I'm passing this to a human agent so they can help you properly. Your reference number is "
            "#{id}. I've shared the details with them, so you won't need to repeat anything.")
@@ -22,67 +25,160 @@ class AgentResult:
     api_error: bool = False
 
 
+def is_tool_use_failed(exc: Exception) -> bool:
+    """Groq answers HTTP 400 'tool_use_failed' when the model wrote a malformed tool call."""
+    if getattr(exc, "status_code", None) != 400:
+        return False
+    text = str(exc).lower()
+    body = getattr(exc, "body", None)
+    code = ""
+    if isinstance(body, dict):
+        err = body.get("error", body)
+        code = str(err.get("code", "")) if isinstance(err, dict) else ""
+    return ("tool_use_failed" in text or code == "tool_use_failed" or "failed to call a function" in text
+            or "tool call validation failed" in text)
+
+
 def _short(value, limit=1500):
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
     return text[:limit]
 
 
-def run_agent(llm, toolbox: ToolBox, history: list[dict], user_text: str, max_iters: int = 4) -> AgentResult:
-    toolbox.ctx.register_user_text(*[m["content"] for m in history if m["role"] == "user"], user_text)
-    messages = [{"role": "system", "content": AGENT_SYSTEM}, *history, {"role": "user", "content": user_text}]
-    steps, flags, llm_calls = [], [], 0
+def parse_answer(raw: str, ctx) -> AgentAnswer:
+    """Raises ValueError for bad JSON, made-up citations or an answer with no grounding."""
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.I)
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end == -1:
+        raise ValueError("no JSON object found in the reply")
+    ans = AgentAnswer.model_validate(json.loads(text[start:end + 1]))
+    ans.citations = [c.strip().strip("[]").removeprefix("Section ").strip() for c in ans.citations]
+    unknown = [c for c in ans.citations if c not in ctx.retrieved_labels]
+    if unknown:
+        raise ValueError(f"citations {unknown} are not in the evidence. Allowed labels: {sorted(ctx.retrieved_labels)}")
+    if not ans.answer.strip():
+        raise ValueError("empty answer")
+    if ans.covered and not ans.needs_customer_input and not ans.citations and not ctx.order_lookup_ok:
+        raise ValueError("answer is not grounded: cite policy labels from the evidence, or use order data")
+    return ans
 
-    def log(kind, payload):
-        steps.append({"step": len(steps) + 1, "kind": kind, "payload": payload})
 
-    def hand_over(reason, summary, flag):
-        esc_id = toolbox.escalate(reason, summary, "high")
-        flags.append(flag)
-        log("final", {"status": "escalated", "reason": reason, "escalation_id": esc_id})
-        return AgentResult(HANDOFF.format(id=esc_id), "escalated", escalation_id=esc_id, flags=flags,
-                           llm_calls=llm_calls, steps=steps)
+def evidence_text(ctx) -> str:
+    policy = "\n\n".join(f"[{label}] {text}" for label, text in ctx.policy_texts.items()) or "(no policy search was made)"
+    if ctx.orders:
+        orders = "\n".join(f"{oid}: " + (json.dumps(o, ensure_ascii=False) if o else "NOT FOUND in the order system")
+                           for oid, o in ctx.orders.items())
+    else:
+        orders = "(no order lookup was made)"
+    given = ", ".join(sorted(ctx.known_order_ids)) or "none"
+    return (f"TODAY: {settings.simulated_today}\n\nPOLICY EXCERPTS:\n{policy}\n\nORDER DATA:\n{orders}\n\n"
+            f"ORDER IDS THE CUSTOMER HAS GIVEN: {given}")
 
-    for _ in range(max_iters):
-        try:
-            resp = llm.chat(messages, toolbox.specs())
-        except Exception as exc:  # noqa: BLE001   (rate limit, outage...)
-            log("final", {"status": "error", "error": type(exc).__name__})
-            return AgentResult(ERROR_REPLY, "error", flags=flags + ["llm_unavailable"], llm_calls=llm_calls,
-                               steps=steps, api_error=True)
-        llm_calls += 1
-        calls = resp["tool_calls"]
-        log("llm", {"content": _short(resp["content"], 500), "tool_calls": [c["name"] for c in calls]})
 
-        if not calls:                                   # plain text instead of a tool call: push back once
-            if "plain_text_reply" not in flags:
-                flags.append("plain_text_reply")
-            messages += [{"role": "assistant", "content": resp["content"] or ""},
-                         {"role": "user", "content": NUDGE}]
-            continue
+class AgentRun:
+    def __init__(self, llm, toolbox: ToolBox, history: list[dict], user_text: str):
+        self.llm, self.tb, self.history, self.user_text = llm, toolbox, history, user_text
+        self.steps: list = []
+        self.flags: list = []
+        self.llm_calls = 0
+        toolbox.ctx.register_user_text(*[m["content"] for m in history if m["role"] == "user"], user_text)
 
-        messages.append({"role": "assistant", "content": resp["content"] or None, "tool_calls": [
-            {"id": c["id"], "type": "function", "function": {"name": c["name"], "arguments": c["arguments"]}}
-            for c in calls]})
-        for c in calls:
-            log("tool_call", {"name": c["name"], "arguments": _short(c["arguments"], 800)})
-            result = toolbox.execute(c["name"], c["arguments"])
-            log("tool_result", {"name": c["name"], "ok": result.ok, "data": _short(result.data, 800)})
-            messages.append({"role": "tool", "tool_call_id": c["id"], "content": to_json(result.data)})
+    # ----- helpers -----
+    def log(self, kind, payload):
+        self.steps.append({"step": len(self.steps) + 1, "kind": kind, "payload": payload})
 
-            if result.terminal == "final":
-                p = result.payload
-                log("final", {"status": "answered", "citations": p["citations"]})
-                return AgentResult(p["answer"], "needs_info" if p["needs_customer_input"] else "answered",
-                                   citations=p["citations"], flags=flags, llm_calls=llm_calls, steps=steps)
-            if result.terminal == "escalated":
-                esc_id = result.payload["escalation_id"]
-                log("final", {"status": "escalated", "escalation_id": esc_id})
-                return AgentResult(HANDOFF.format(id=esc_id), "escalated", escalation_id=esc_id, flags=flags,
-                                   llm_calls=llm_calls, steps=steps)
-            if result.kind == "order_system_down":      # retried once already: do not let the model guess
-                return hand_over("order system unavailable",
-                                 f"Customer message: {user_text[:500]}\nThe order system did not respond, so "
-                                 "the order could not be checked.", "order_system_down")
+    def result(self, reply, status, **kw) -> AgentResult:
+        return AgentResult(reply, status, flags=self.flags, llm_calls=self.llm_calls, steps=self.steps, **kw)
 
-    return hand_over("agent did not finish", f"Customer message: {user_text[:500]}\nThe agent used all "
-                     f"{max_iters} steps without a final answer.", "loop_limit")
+    def error(self, exc) -> AgentResult:
+        self.log("final", {"status": "error", "error": type(exc).__name__, "message": str(exc)[:500]})
+        self.flags.append("llm_unavailable")
+        return self.result(ERROR_REPLY, "error", api_error=True)
+
+    def hand_over(self, reason, summary, flag) -> AgentResult:
+        esc_id = self.tb.escalate(reason, summary, "high")
+        self.flags.append(flag)
+        self.log("final", {"status": "escalated", "reason": reason, "escalation_id": esc_id})
+        return self.result(HANDOFF.format(id=esc_id), "escalated", escalation_id=esc_id)
+
+    # ----- step 1: gather -----
+    def gather(self, max_iters: int) -> AgentResult | None:
+        messages = [{"role": "system", "content": AGENT_SYSTEM}, *self.history,
+                    {"role": "user", "content": self.user_text}]
+        for _ in range(max_iters):
+            try:
+                resp = self.llm.chat(messages, self.tb.specs())
+            except Exception as exc:  # noqa: BLE001
+                if is_tool_use_failed(exc):       # the model wrote a broken tool call: say so and retry
+                    self.llm_calls += 1
+                    if "tool_use_failed" not in self.flags:
+                        self.flags.append("tool_use_failed")
+                    self.log("llm_error", {"error": type(exc).__name__, "message": str(exc)[:500]})
+                    messages.append({"role": "user", "content": MALFORMED})
+                    continue
+                return self.error(exc)
+            self.llm_calls += 1
+            calls = resp["tool_calls"]
+            self.log("llm", {"content": _short(resp["content"], 300), "tool_calls": [c["name"] for c in calls]})
+            if not calls:                          # no more tools needed: this is how the model says "done"
+                return None
+            messages.append({"role": "assistant", "content": resp["content"] or None, "tool_calls": [
+                {"id": c["id"], "type": "function", "function": {"name": c["name"], "arguments": c["arguments"]}}
+                for c in calls]})
+            for c in calls:
+                self.log("tool_call", {"name": c["name"], "arguments": _short(c["arguments"], 800)})
+                result = self.tb.execute(c["name"], c["arguments"])
+                self.log("tool_result", {"name": c["name"], "ok": result.ok, "data": _short(result.data, 800)})
+                messages.append({"role": "tool", "tool_call_id": c["id"], "content": to_json(result.data)})
+                if result.terminal == "escalated":
+                    esc_id = result.payload["escalation_id"]
+                    self.log("final", {"status": "escalated", "escalation_id": esc_id})
+                    return self.result(HANDOFF.format(id=esc_id), "escalated", escalation_id=esc_id)
+                if result.kind == "order_system_down":   # already retried once: a human checks, no guessing
+                    return self.hand_over("order system unavailable",
+                                          f"Customer message: {self.user_text[:500]}\nThe order system did not "
+                                          "respond, so the order could not be checked.", "order_system_down")
+        self.flags.append("tool_budget_used")
+        return None
+
+    # ----- step 2: answer -----
+    def respond(self) -> AgentResult:
+        base = [{"role": "system", "content": ANSWER_SYSTEM}, *self.history,
+                {"role": "user", "content": f"EVIDENCE\n{evidence_text(self.tb.ctx)}\n\nCustomer message:\n\"\"\"\n"
+                                            f"{self.user_text[:2000]}\n\"\"\"\nReturn the JSON now."}]
+        messages, problem = base, ""
+        for attempt in (1, 2):
+            try:
+                raw = self.llm.complete(messages)
+            except Exception as exc:  # noqa: BLE001
+                return self.error(exc)
+            self.llm_calls += 1
+            self.log("answer", {"attempt": attempt, "raw": _short(raw, 700)})
+            try:
+                ans = parse_answer(raw, self.tb.ctx)
+                break
+            except ValueError as exc:
+                problem = str(exc).replace("\n", " ")[:300]
+                if attempt == 1:
+                    self.flags.append("answer_repaired")
+                messages = base + [{"role": "assistant", "content": raw},
+                                   {"role": "user", "content": f"That reply was invalid: {problem}. Return ONLY a "
+                                                               "JSON object with the required keys."}]
+        else:
+            return self.hand_over("answer could not be validated",
+                                  f"Customer message: {self.user_text[:500]}\nThe drafted reply failed checks: "
+                                  f"{problem}", "answer_invalid")
+
+        if ans.needs_customer_input:
+            self.log("final", {"status": "needs_info"})
+            return self.result(ans.answer, "needs_info", citations=ans.citations)
+        if not ans.covered:                        # the evidence does not answer it: a human decides
+            return self.hand_over("not answerable from policy or order data",
+                                  f"Customer message: {self.user_text[:500]}\nThe available policy and order "
+                                  "data did not answer the question.", "not_covered")
+        self.log("final", {"status": "answered", "citations": ans.citations})
+        return self.result(ans.answer, "answered", citations=ans.citations)
+
+
+def run_agent(llm, toolbox: ToolBox, history: list[dict], user_text: str, max_iters: int = 3) -> AgentResult:
+    run = AgentRun(llm, toolbox, history, user_text)
+    return run.gather(max_iters) or run.respond()

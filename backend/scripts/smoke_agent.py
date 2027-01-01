@@ -37,8 +37,10 @@ def main():
             steps = db.execute(select(AgentTrace).where(AgentTrace.conversation_id == out["conversation_id"])
                                .order_by(AgentTrace.step)).scalars()
             for s in steps:
-                if s.kind in ("tool_call", "final"):
+                if s.kind in ("tool_call", "answer", "final", "llm_error"):
                     print(f"    - {s.kind}: {s.payload}")
+                elif s.kind == "llm" and not s.payload.get("tool_calls"):
+                    print("    - model finished gathering (no more tool calls)")
 
 
 if __name__ == "__main__":
