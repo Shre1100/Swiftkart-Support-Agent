@@ -20,7 +20,7 @@ app = FastAPI(title="SwiftKart Support Agent", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # add your Vercel URL when you deploy
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],  # add your Vercel URL when you deploy
     allow_methods=["*"],
     allow_headers=["*"],
 )

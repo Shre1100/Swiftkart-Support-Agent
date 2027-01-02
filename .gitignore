@@ -222,3 +222,6 @@ __marimo__/
 
 .llm_cache/
 chroma_db/
+
+node_modules/
+dist/
