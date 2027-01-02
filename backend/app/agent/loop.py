@@ -2,10 +2,14 @@
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import datetime
 
+from app.agent import rules
 from app.agent.agent_prompt import AGENT_SYSTEM, ANSWER_SYSTEM, MALFORMED
 from app.agent.tools import ToolBox, to_json
 from app.config import settings
+from app.ingest.clean import detect_language
+from app.models import utcnow
 from app.schemas import AgentAnswer
 
 HANDOFF = ("I'm passing this to a human agent so they can help you properly. Your reference number is "
@@ -44,8 +48,9 @@ def _short(value, limit=1500):
     return text[:limit]
 
 
-def parse_answer(raw: str, ctx) -> AgentAnswer:
-    """Raises ValueError for bad JSON, made-up citations or an answer with no grounding."""
+def parse_answer(raw: str, ctx, allowed_text: str = "") -> AgentAnswer:
+    """Raises ValueError for bad JSON, made-up citations, no grounding, or invented numbers and promises.
+    allowed_text: everything the reply may legitimately contain (evidence + the customer's own words)."""
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.I)
     start, end = text.find("{"), text.rfind("}")
     if start == -1 or end == -1:
@@ -59,10 +64,14 @@ def parse_answer(raw: str, ctx) -> AgentAnswer:
         raise ValueError("empty answer")
     if ans.covered and not ans.needs_customer_input and not ans.citations and not ctx.order_lookup_ok:
         raise ValueError("answer is not grounded: cite policy labels from the evidence, or use order data")
+    if allowed_text:
+        problems = rules.check_reply(ans.answer, allowed_text)
+        if problems:
+            raise ValueError("the reply contains " + "; ".join(problems) + ". Remove them")
     return ans
 
 
-def evidence_text(ctx) -> str:
+def evidence_text(ctx, language: str = "english") -> str:
     policy = "\n\n".join(f"[{label}] {text}" for label, text in ctx.policy_texts.items()) or "(no policy search was made)"
     if ctx.orders:
         orders = "\n".join(f"{oid}: " + (json.dumps(o, ensure_ascii=False) if o else "NOT FOUND in the order system")
@@ -70,7 +79,7 @@ def evidence_text(ctx) -> str:
     else:
         orders = "(no order lookup was made)"
     given = ", ".join(sorted(ctx.known_order_ids)) or "none"
-    return (f"TODAY: {settings.simulated_today}\n\nPOLICY EXCERPTS:\n{policy}\n\nORDER DATA:\n{orders}\n\n"
+    return (f"TODAY: {settings.simulated_today}\nCUSTOMER LANGUAGE: {language}\n\nPOLICY EXCERPTS:\n{policy}\n\nORDER DATA:\n{orders}\n\n"
             f"ORDER IDS THE CUSTOMER HAS GIVEN: {given}")
 
 
@@ -80,6 +89,8 @@ class AgentRun:
         self.steps: list = []
         self.flags: list = []
         self.llm_calls = 0
+        self.language = detect_language(user_text)
+        self.reference = datetime.fromisoformat(f"{settings.simulated_today}T12:00")
         toolbox.ctx.register_user_text(*[m["content"] for m in history if m["role"] == "user"], user_text)
 
     # ----- helpers -----
@@ -94,11 +105,35 @@ class AgentRun:
         self.flags.append("llm_unavailable")
         return self.result(ERROR_REPLY, "error", api_error=True)
 
-    def hand_over(self, reason, summary, flag) -> AgentResult:
-        esc_id = self.tb.escalate(reason, summary, "high")
+    def hand_over(self, reason, summary, flag, priority="high") -> AgentResult:
+        esc_id = self.tb.escalate(reason, summary, priority)
         self.flags.append(flag)
         self.log("final", {"status": "escalated", "reason": reason, "escalation_id": esc_id})
         return self.result(HANDOFF.format(id=esc_id), "escalated", escalation_id=esc_id)
+
+    def lookup(self, order_id: str):
+        """Look up an order from code (not because the model asked), and record it in the trace."""
+        self.log("tool_call", {"name": "get_order_status", "arguments": _short({"order_id": order_id}), "by": "rule"})
+        result = self.tb.execute("get_order_status", json.dumps({"order_id": order_id}))
+        self.log("tool_result", {"name": "get_order_status", "ok": result.ok, "data": _short(result.data, 800)})
+        return result
+
+    def rule_handover(self, hits: list) -> AgentResult:
+        names = sorted({h.rule for h in hits})
+        priority = max((h.priority for h in hits), key=lambda x: rules.PRIORITY_RANK[x])
+        summary = (f"Escalated by rule: {', '.join(names)}.\nCustomer message: {self.user_text[:500]}\n\n"
+                   + "\n".join(f"- {h.note} (matched: {h.detail})" for h in hits))
+        self.flags += [f"rule:{n}" for n in names]
+        return self.hand_over(", ".join(names)[:200], summary, "rule_escalation", priority)
+
+    # ----- step 0: rules that need only the customer's words -----
+    def precheck(self) -> AgentResult | None:
+        hits = rules.check_message_rules(self.user_text)
+        if not hits:
+            return None
+        for oid in sorted(self.tb.ctx.known_order_ids)[:1]:     # add the order status to the human's note
+            self.lookup(oid)
+        return self.rule_handover(hits)
 
     # ----- step 1: gather -----
     def gather(self, max_iters: int) -> AgentResult | None:
@@ -140,10 +175,34 @@ class AgentRun:
         self.flags.append("tool_budget_used")
         return None
 
+    # ----- step 1b: rules that need order data or history (they never depend on the model) -----
+    def postcheck(self) -> AgentResult | None:
+        ctx = self.tb.ctx
+        intents = rules.detect_intents(self.user_text)
+        ids = sorted(ctx.known_order_ids)[:2]
+        if intents:
+            for oid in ids:
+                if oid not in ctx.orders:               # the rules need this order's data: fetch it ourselves
+                    if self.lookup(oid).kind == "order_system_down":
+                        return self.hand_over("order system unavailable",
+                                              f"Customer message: {self.user_text[:500]}\nThe order system did not "
+                                              "respond, so the order could not be checked.", "order_system_down")
+        hits = rules.check_order_rules(self.user_text, ctx.orders, self.reference, settings.refund_limit,
+                                       settings.damage_window_hours)
+        for oid, n in rules.repeat_contacts(self.tb.db, ids, self.tb.conversation_id, utcnow(),
+                                            settings.repeat_window_days).items():
+            if n >= 1:
+                hits.append(rules.RuleHit("repeat_contact", oid, "medium",
+                                          f"{oid} was already raised in {n} other conversation(s) within "
+                                          f"{settings.repeat_window_days} days (policy 9.1)."))
+        return self.rule_handover(hits) if hits else None
+
     # ----- step 2: answer -----
     def respond(self) -> AgentResult:
+        evidence = evidence_text(self.tb.ctx, self.language)
+        allowed = f"{evidence}\n{self.user_text}"
         base = [{"role": "system", "content": ANSWER_SYSTEM}, *self.history,
-                {"role": "user", "content": f"EVIDENCE\n{evidence_text(self.tb.ctx)}\n\nCustomer message:\n\"\"\"\n"
+                {"role": "user", "content": f"EVIDENCE\n{evidence}\n\nCustomer message:\n\"\"\"\n"
                                             f"{self.user_text[:2000]}\n\"\"\"\nReturn the JSON now."}]
         messages, problem = base, ""
         for attempt in (1, 2):
@@ -154,7 +213,7 @@ class AgentRun:
             self.llm_calls += 1
             self.log("answer", {"attempt": attempt, "raw": _short(raw, 700)})
             try:
-                ans = parse_answer(raw, self.tb.ctx)
+                ans = parse_answer(raw, self.tb.ctx, allowed)
                 break
             except ValueError as exc:
                 problem = str(exc).replace("\n", " ")[:300]
@@ -181,4 +240,4 @@ class AgentRun:
 
 def run_agent(llm, toolbox: ToolBox, history: list[dict], user_text: str, max_iters: int = 3) -> AgentResult:
     run = AgentRun(llm, toolbox, history, user_text)
-    return run.gather(max_iters) or run.respond()
+    return run.precheck() or run.gather(max_iters) or run.postcheck() or run.respond()

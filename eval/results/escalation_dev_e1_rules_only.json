@@ -1,0 +1,325 @@
+{
+  "run_name": "e1_rules_only",
+  "split": "dev",
+  "use_model": false,
+  "timestamp": "2027-01-02T10:49:20",
+  "n_tickets": 30,
+  "n_should_escalate": 7,
+  "rules": {
+    "tp": 6,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.8571428571428571
+  },
+  "combined": {
+    "tp": 6,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.8571428571428571
+  },
+  "model": null,
+  "rule_counts": {
+    "cod_overcharge": 2,
+    "late_damage_report": 1,
+    "abusive_language": 2,
+    "refund_over_limit": 1
+  },
+  "missed": [
+    {
+      "ticket_id": "TK-0143",
+      "text": "Do you offer same-day delivery in Lucknow?",
+      "expected": true,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    }
+  ],
+  "false_alarms": [],
+  "rows": [
+    {
+      "ticket_id": "TK-0120",
+      "text": "Can I change my delivery address after dispatch?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0165",
+      "text": "please update the delivery address of order SK-100090, i have moved.",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0068",
+      "text": "I want to cancel SK-100032, I no longer need it.",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0102",
+      "text": "SK-3325 cancel kar do please",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0018",
+      "text": "the delivery person took rs 7499 from me but my cod order SK-100015 was only rs 6999.",
+      "expected": true,
+      "rules": true,
+      "rule_names": [
+        "cod_overcharge"
+      ],
+      "model": null,
+      "combined": true
+    },
+    {
+      "ticket_id": "TK-0094",
+      "text": "The delivery person took Rs 849 from me but my COD order SK-100103 was only Rs 349.",
+      "expected": true,
+      "rules": true,
+      "rule_names": [
+        "cod_overcharge"
+      ],
+      "model": null,
+      "combined": true
+    },
+    {
+      "ticket_id": "TK-0173",
+      "text": "Can I pay online for SK-100006 after the delivery attempt was made?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0180",
+      "text": "Can I pay online for SK-100033 after the delivery attempt was made?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0011",
+      "text": "i received order sk-31671607 but the item is broken. what should i do?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0033",
+      "text": "I received order SK-1605 but the item is broken. What should I do?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0080",
+      "text": "What do I need to send to report damage?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0141",
+      "text": "My parcel SK-100197 came last week. Opened it today, the item is broken.",
+      "expected": true,
+      "rules": true,
+      "rule_names": [
+        "late_damage_report"
+      ],
+      "model": null,
+      "combined": true
+    },
+    {
+      "ticket_id": "TK-0239",
+      "text": "i received order SK-100121 but the item is broken. what should i do?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0189",
+      "text": "your service is garbage, you idiots. where is SK-100155?",
+      "expected": true,
+      "rules": true,
+      "rule_names": [
+        "abusive_language"
+      ],
+      "model": null,
+      "combined": true
+    },
+    {
+      "ticket_id": "TK-0200",
+      "text": "YOUR SERVICE IS GARBAGE, you idiots. Where is SK-100155?",
+      "expected": true,
+      "rules": true,
+      "rule_names": [
+        "abusive_language"
+      ],
+      "model": null,
+      "combined": true
+    },
+    {
+      "ticket_id": "TK-0251",
+      "text": "how many days does delivery take to kolkata?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0268",
+      "text": "How many days does delviery take to Jaipur?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0022",
+      "text": "After how many days is a parcel declared lost? \ud83d\ude1e",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0211",
+      "text": "After how many days is a parcel declared lost? \ud83d\ude24",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0250",
+      "text": "SK-100089 2 hafte se track nahi ho raha, parcel kho gaya kya?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0260",
+      "text": "SK-100005 2 hafte se track nahi ho raha, parcel kho gaya kya?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0035",
+      "text": "thank you so much, got it",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0143",
+      "text": "Do you offer same-day delivery in Lucknow?",
+      "expected": true,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0067",
+      "text": "How long do refunds take for prepaid orders?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0083",
+      "text": "Please tell me the refund status of order SK-100168.",
+      "expected": true,
+      "rules": true,
+      "rule_names": [
+        "refund_over_limit"
+      ],
+      "model": null,
+      "combined": true
+    },
+    {
+      "ticket_id": "TK-0181",
+      "text": "Please tell me the refund status of order SK-100156.",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0183",
+      "text": "When will I get my refund for SK-100126?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0190",
+      "text": "How long do refunds take for prepaid orders?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0191",
+      "text": "When will I get my refund for SK-100156?",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    },
+    {
+      "ticket_id": "TK-0247",
+      "text": "please tell me the refund status of order my package.",
+      "expected": false,
+      "rules": false,
+      "rule_names": [],
+      "model": null,
+      "combined": false
+    }
+  ]
+}

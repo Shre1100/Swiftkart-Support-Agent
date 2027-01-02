@@ -30,6 +30,10 @@ class Settings:
     mock_failure_rate: float = float(os.getenv("MOCK_FAILURE_RATE", "0.07"))  # share of calls that fail
     # The pretend company's "today". Must match TODAY in data/generate/make_orders.py (2026-12-01).
     simulated_today: str = os.getenv("SIMULATED_TODAY", "2026-12-01")
+    # Numbers from data/policy.md. Change them here if you change the policy.
+    refund_limit: float = float(os.getenv("REFUND_LIMIT", "5000"))            # section 5.3
+    damage_window_hours: int = int(os.getenv("DAMAGE_WINDOW_HOURS", "48"))    # section 4.1
+    repeat_window_days: int = int(os.getenv("REPEAT_WINDOW_DAYS", "7"))       # section 9.1
     policy_path: Path = ROOT / "data" / "policy.md"
     chroma_dir: Path = ROOT / "chroma_db"
     # Small, fast, English-first embedding model that runs on CPU through ONNX (no PyTorch needed).

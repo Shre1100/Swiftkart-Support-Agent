@@ -1,6 +1,9 @@
 """Run the real agent (real Groq model, real policy search, real orders from your database).
 No server needed. Run from backend/:   python -m scripts.smoke_agent
-Takes about 2-3 minutes because of the free-tier call spacing. Uses roughly 6-8 Groq calls."""
+Takes about 2-3 minutes because of the free-tier call spacing. Uses roughly 8-10 Groq calls.
+Add --reset to clear earlier test conversations first (the repeat-contact rule counts them!)."""
+import sys
+
 from sqlalchemy import select
 
 from app.agent.order_client import DBOrderSource
@@ -8,13 +11,24 @@ from app.agent.service import handle_message
 from app.config import settings
 from app.db import SessionLocal
 from app.llm import default_llm
-from app.models import AgentTrace, Order
+from app.models import AgentTrace, Conversation, Escalation, Message, Order
 from app.rag.embedder import FastEmbedder
 from app.rag.retrieve import make_retriever
 
 
-def main():
+def reset_chat_tables():
     with SessionLocal() as db:
+        for model in (AgentTrace, Escalation, Message, Conversation):
+            db.query(model).delete()
+        db.commit()
+    print("Cleared conversations, messages, traces and escalations.")
+
+
+def main():
+    if "--reset" in sys.argv:
+        reset_chat_tables()
+    with SessionLocal() as db:
+        big = db.execute(select(Order).where(Order.amount > settings.refund_limit)).scalars().first()
         delayed = db.execute(select(Order).where(Order.status == "delayed")).scalars().first()
         if delayed is None:
             raise SystemExit("No orders in the database. Run: python -m scripts.seed_db")
@@ -27,7 +41,10 @@ def main():
         ("order question", f"where is my order {oid.lower().replace('-', ' ')}?? it is very late"),
         ("must escalate", f"This is the third time I am writing. If {oid} is not delivered today I will go to consumer court."),
         ("no order id", "mera parcel abhi tak nahi aaya, kab tak milega?"),
+        ("abuse (rule)", "you idiots, where is my parcel??"),
     ]
+    if big is not None:
+        cases.append(("refund over limit (rule)", f"refund status of {big.order_id} please"))
     for label, text in cases:
         print(f"\n{'=' * 78}\n[{label}] {text}")
         with SessionLocal() as db:

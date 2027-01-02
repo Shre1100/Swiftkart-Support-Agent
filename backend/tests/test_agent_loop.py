@@ -72,12 +72,13 @@ def test_no_order_id_given_needs_info_without_tools(parts):
 
 
 def test_escalation_tool_ends_the_turn_and_is_saved(parts):
-    llm = ScriptedAgentLLM([turn(tc("create_escalation", reason="legal threat",
-                                    summary="Threatens consumer court over SK-100001", priority="high"))])
-    r = go(parts, llm, "I will go to consumer court about SK-100001")
+    """A case the rules do not cover: the MODEL decides to hand over."""
+    llm = ScriptedAgentLLM([turn(tc("create_escalation", reason="wrong item",
+                                    summary="Customer received a wrong item and wants a manager", priority="medium"))])
+    r = go(parts, llm, "I got a wrong item in SK-100001, I want to talk to a manager")
     assert r.status == "escalated" and f"#{r.escalation_id}" in r.reply and r.llm_calls == 1
     with SessionLocal() as db:
-        assert db.execute(select(Escalation)).scalars().one().reason == "legal threat"
+        assert db.execute(select(Escalation)).scalars().one().reason == "wrong item"
 
 
 def test_evidence_that_does_not_answer_goes_to_a_human(parts):
@@ -162,3 +163,82 @@ def test_parse_answer_rules():
                      ("no json", ctx_with()), (answer_json(""), ctx_with(["5"], True))]:
         with pytest.raises(ValueError):
             parse_answer(bad, ctx)
+
+
+
+# =========================== Phase 6: rules that run in code ===========================
+def test_legal_threat_escalates_before_any_model_call(parts):
+    llm = ScriptedAgentLLM()                      # no turns queued: any model call would raise
+    r = go(parts, llm, "Third time writing. If SK-100001 is not delivered I will go to consumer court.")
+    assert r.status == "escalated" and r.llm_calls == 0 and "rule:legal_threat" in r.flags
+    with SessionLocal() as db:
+        e = db.execute(select(Escalation)).scalars().one()
+        assert e.reason == "legal_threat" and e.priority == "high"
+        assert "get_order_status(SK-100001) -> delayed" in e.summary      # the human gets the order status too
+
+
+def test_rule_escalation_still_works_when_the_order_system_is_down(parts):
+    r = go(parts, ScriptedAgentLLM(), "my lawyer will contact you about SK-100003")
+    assert r.status == "escalated" and r.llm_calls == 0
+
+
+def test_abusive_message_escalates_without_calling_the_model(parts):
+    r = go(parts, ScriptedAgentLLM(), "you idiots, where is my parcel")
+    assert r.status == "escalated" and "rule:abusive_language" in r.flags and r.llm_calls == 0
+
+
+def test_refund_over_limit_is_caught_even_if_the_model_never_looks_up_the_order(parts):
+    llm = ScriptedAgentLLM([DONE])                # the model does nothing useful
+    r = go(parts, llm, "refund status of SK-100009 please")        # that order is Rs. 8,999
+    assert r.status == "escalated" and "rule:refund_over_limit" in r.flags
+    assert parts[2].calls == ["SK-100009"]        # the CODE fetched the order it needed
+    assert r.llm_calls == 1                       # and no answer-step call was wasted
+
+
+def test_refund_under_limit_is_answered_normally(parts):
+    llm = ScriptedAgentLLM([turn(tc("get_order_status", order_id="SK-100001")), DONE],
+                           [answer_json("Your order SK-100001 is delayed; last scan at Delhi Hub.")])
+    r = go(parts, llm, "refund status of SK-100001 please")         # Rs. 1,299: the system may handle it
+    assert r.status == "answered" and not any(f.startswith("rule:") for f in r.flags)
+
+
+def test_late_damage_escalates_from_the_message_alone(parts):
+    r = go(parts, ScriptedAgentLLM([DONE]), "I received SK-100009 last week, opened it today and it is broken")
+    assert r.status == "escalated" and "rule:late_damage_report" in r.flags
+
+
+def test_repeat_contact_escalates(parts):
+    from app.models import Conversation, Message
+    db = parts[0]
+    conv = Conversation()
+    db.add(conv)
+    db.flush()
+    db.add(Message(conversation_id=conv.id, role="user", content="where is sk 100001?"))
+    db.commit()
+    llm = ScriptedAgentLLM([turn(tc("get_order_status", order_id="SK-100001")), DONE])
+    r = go(parts, llm, "still no update on SK-100001")
+    assert r.status == "escalated" and "rule:repeat_contact" in r.flags
+
+
+def test_hinglish_is_passed_to_the_answer_step(parts):
+    llm = ScriptedAgentLLM([DONE], [answer_json("Kripya apna order ID share karein.", needs_input=True)])
+    go(parts, llm, "mera parcel abhi tak nahi aaya")
+    assert "CUSTOMER LANGUAGE: hinglish" in llm.answer_calls[0][-1]["content"]
+
+
+def test_reply_with_an_invented_promise_is_repaired(parts):
+    llm = ScriptedAgentLLM([turn(tc("get_order_status", order_id="SK-100001")), DONE],
+                           [answer_json("Your order is delayed. We are working to get it to you soon."),
+                            answer_json("Your order is delayed; its last scan was at Delhi Hub.")])
+    r = go(parts, llm, "where is SK-100001")
+    assert r.status == "answered" and "answer_repaired" in r.flags and "soon" not in r.reply
+    assert "commitments that are not in the evidence" in llm.answer_calls[1][-1]["content"]
+
+
+def test_reply_with_an_invented_number_is_repaired(parts):
+    llm = ScriptedAgentLLM([turn(tc("search_policy", query="refund prepaid")), DONE],
+                           [answer_json("Refunds take 30 business days.", citations=["5"]),
+                            answer_json("Refunds take 5-7 business days.", citations=["5"])])
+    r = go(parts, llm, "how long do refunds take?")
+    assert r.status == "answered" and "5-7" in r.reply
+    assert "numbers or dates that are not in the evidence" in llm.answer_calls[1][-1]["content"]

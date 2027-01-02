@@ -54,7 +54,7 @@ def test_escalated_conversation_stops_calling_the_model():
         assert b["status"] == "escalated" and f"#{a['escalation_id']}" in b["reply"]
         assert len(llm.calls) + len(llm.answer_calls) == calls_before         # no model call for a human-owned case
         esc = client.get("/escalations?status=open").json()["items"]
-        assert len(esc) == 1 and esc[0]["reason"] == "fraud"
+        assert len(esc) == 1 and "fraud" in esc[0]["reason"] and esc[0]["priority"] == "high"
         assert client.post(f"/escalations/{a['escalation_id']}/resolve").json()["status"] == "resolved"
         assert client.get("/escalations?status=open").json()["items"] == []
 

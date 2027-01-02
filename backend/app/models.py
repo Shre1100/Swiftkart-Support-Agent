@@ -1,9 +1,13 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)   # naive UTC, as stored in the database
 
 
 class Order(Base):
@@ -55,7 +59,7 @@ class Conversation(Base):
     __tablename__ = "conversations"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     status: Mapped[str] = mapped_column(String(20), default="open")  # open | escalated | closed
     messages: Mapped[list["Message"]] = relationship(back_populates="conversation")
 
@@ -68,7 +72,7 @@ class Message(Base):
     role: Mapped[str] = mapped_column(String(15))  # user | assistant
     content: Mapped[str] = mapped_column(Text)
     citations: Mapped[list] = mapped_column(JSON, default=list)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     conversation: Mapped["Conversation"] = relationship(back_populates="messages")
 
 
@@ -82,7 +86,7 @@ class Escalation(Base):
     summary: Mapped[str] = mapped_column(Text)
     priority: Mapped[str] = mapped_column(String(10), default="medium")
     status: Mapped[str] = mapped_column(String(15), default="open")  # open | resolved
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class AgentTrace(Base):
@@ -93,4 +97,4 @@ class AgentTrace(Base):
     step: Mapped[int] = mapped_column(Integer)
     kind: Mapped[str] = mapped_column(String(20))  # llm | tool_call | tool_result | final
     payload: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
