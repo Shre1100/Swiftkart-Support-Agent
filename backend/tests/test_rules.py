@@ -133,3 +133,25 @@ def test_a_promise_word_is_fine_when_the_evidence_contains_it():
     ev = EVIDENCE + "\nCompensation beyond the order value is not offered."
     assert check_reply("Compensation beyond the order value is not offered.", ev) == []
     assert check_reply("We offer compensation.", EVIDENCE) != []
+
+
+@pytest.mark.parametrize("reply", [
+    "We are tracking it and will keep you updated.",
+    "Your order is delayed. We will get back to you.",
+    "Rest assured, it will arrive.",
+    "Refunds take thirty business days.",              # written-out number that is not in the evidence
+    "It arrives within ten business days.",
+])
+def test_more_invented_details_are_flagged(reply):
+    assert check_reply(reply, EVIDENCE) != []
+
+
+def test_written_out_numbers_that_match_the_evidence_pass():
+    assert check_reply("Refunds are processed within five to seven business days.", EVIDENCE) == []
+    assert check_reply("Refunds above five thousand rupees need a human.", EVIDENCE) == []
+    assert check_reply("Remote areas can take up to ten business days.", EVIDENCE + "\nRemote areas: 7-10 business days.") == []
+
+
+def test_numbers_must_match_whole_numbers_in_the_evidence():
+    assert check_reply("It arrives within 10 business days.", EVIDENCE) != []      # "10" is inside 100008 only
+    assert check_reply("Refunds above Rs. 5000 need a human.", EVIDENCE) == []     # 5,000 written without a comma

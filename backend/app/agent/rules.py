@@ -157,18 +157,31 @@ def repeat_contacts(db: Session, order_ids, exclude_conversation_id: int | None,
 
 # ---------------------------------------------------------------- 4. check a drafted reply
 PROMISES = ["guarantee", "promise", "working to", "working on", "as soon as possible", "very soon",
-            "shortly", "compensat", "free of charge", "soon"]
+            "shortly", "compensat", "free of charge", "soon", "keep you updated", "keep you posted",
+            "update you", "get back to you", "follow up", "we are tracking", "tracking it", "looking into",
+            "we will", "we'll", "i will", "i'll", "rest assured"]
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?(?:-\d[\d,]*)?")
+# Written-out numbers of 10 or more are turned into digits, so "thirty days" is checked like "30 days".
+NUMBER_WORDS = {"ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+                "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30,
+                "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100}
+NUMBER_WORD_RE = re.compile(r"\b(" + "|".join(NUMBER_WORDS) + r")\b")
 
 
 def check_reply(reply: str, allowed_text: str) -> list[str]:
     """Return problems: numbers, dates or promises in the reply that are not in the evidence."""
     r, ev = _norm(reply), _norm(allowed_text)
+    r = NUMBER_WORD_RE.sub(lambda m: str(NUMBER_WORDS[m.group(1)]), r)
+    ev_plain = ev.replace(",", "")          # "5,000" and "5000" count as the same number
+
+    def in_evidence(tok: str) -> bool:      # whole numbers only: "10" must not match inside "100008"
+        return re.search(r"(?<![\d.])" + re.escape(tok.replace(",", "")) + r"(?!\d)", ev_plain) is not None
+
     problems = []
     bad_numbers = []
     for tok in NUMBER.findall(r):
         tok = tok.rstrip(",.")
-        if (len(re.sub(r"\D", "", tok)) >= 2 or "-" in tok) and tok not in ev and tok not in bad_numbers:
+        if (len(re.sub(r"\D", "", tok)) >= 2 or "-" in tok) and not in_evidence(tok) and tok not in bad_numbers:
             bad_numbers.append(tok)
     if bad_numbers:
         problems.append(f"numbers or dates that are not in the evidence: {bad_numbers}")
